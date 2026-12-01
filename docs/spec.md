@@ -2,7 +2,7 @@
 
 Comportamento verificável, por capacidade. Stack e desenho ficam em [architecture.md](architecture.md). Se o rumo mudar, esta spec muda primeiro.
 
-Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2. As demais são o contrato das próximas fases.
+Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3. As demais são o contrato das próximas fases.
 
 ## Glossário
 
@@ -40,7 +40,9 @@ Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2. As demais são o contrato
 
 - Um comando treina regressão logística e gradient boosting, calibra e registra.
 - Cada execução grava parâmetros, AUC, KS, erro de calibração, hash dos dados e versão das features.
-- Modelo registrado com alias `champion` ou `challenger`.
+- Modelo registrado com alias `champion` ou `challenger`. Só o primeiro treino cria o campeão; trocar é papel do portão de promoção.
+- O modelo recarregado do registro dá o mesmo score do que foi medido.
+- **Testes:** `tests/test_metrics.py`, `test_split_golden.py`, `test_model.py`, `test_training_data.py`, `test_registry.py`.
 
 ## C5. Decisão por lucro (Fase 4)
 

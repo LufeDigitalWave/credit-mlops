@@ -5,7 +5,7 @@
 | Conjunto | Conteúdo | Versionado | Usado em | Status |
 |---|---|---|---|---|
 | Sintético | linhas feitas à mão com o resultado calculado por uma pessoa: split e maturidade, vazamento, lucro | inteiro no git, dentro dos testes | todo `pytest` | split e features prontos (`tests/test_prepare.py`, `tests/world.py`) |
-| Real congelado | amostra de pedidos sorteada com seed fixa, de validação e de safras maduras do `gap` | script e manifesto com hash; as linhas ficam fora do git | paridade offline/online, paridade online/lote, regressão do portão de promoção | Sprint 3 |
+| Real congelado | 500 pedidos da fatia de seleção e 500 de safras maduras do `gap`, seed 42 | `reports/golden/manifest.json`; as linhas ficam fora do git | paridade online/lote, regressão do portão de promoção; nunca em ajuste ou escolha | pronto (`training.golden`) |
 | LLM | motivos de score com as afirmações que a explicação pode e não pode fazer | inteiro no git | Fase 9 | Sprint 9 |
 
 O conjunto real congelado nunca entra no treino. Se a fonte mudar, o hash falha antes de qualquer métrica.
@@ -14,8 +14,8 @@ O conjunto real congelado nunca entra no treino. Se a fonte mudar, o hash falha 
 
 | Pergunta | Métrica | Critério | Valor |
 |---|---|---|---|
-| Separa bom de mau? | AUC e KS fora do tempo | boosting comparado à regressão logística | pendente |
-| A probabilidade é confiável? | erro de calibração e Brier | antes e depois de calibrar | pendente |
+| Separa bom de mau? | AUC e KS fora do tempo | boosting só substitui a logística com ganho além do ruído | D0: 0,6555 e 0,2206 (logística); backtest: AUC 0,6333 |
+| A probabilidade é confiável? | erro de calibração e Brier | antes e depois de calibrar | D0: 0,0234 para 0,0125 (logística); backtest: 0,0086 |
 | Vaza informação? | colunas que mudam no detector por invariância | zero | zero nos construtores e nas tabelas servidas, em 4 meses de corte (`features.audit`) |
 | Offline e online concordam? | colunas diferentes numa amostra | zero | zero, 1.000 pedidos em 2016-01 e em 2014-01 |
 | Online e lote concordam? | diferença absoluta máxima de score | até 1e-9 | pendente |
