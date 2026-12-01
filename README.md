@@ -6,7 +6,7 @@ Projeto de portfólio. **Não serve para decidir crédito de ninguém.**
 
 ## Estado
 
-Fase 2 de 8 (mais uma extensão com LLM local). Prontos: base, dados com split temporal, serviços e feature store sem vazamento. Todo o resto está **pendente**. Detalhe em [docs/backlog.md](docs/backlog.md).
+Fase 3 de 8 (mais uma extensão com LLM local). Prontos: base, dados com split temporal, serviços, feature store sem vazamento, treino e registro. Todo o resto está **pendente**. Detalhe em [docs/backlog.md](docs/backlog.md).
 
 ## Como rodar
 
@@ -21,6 +21,8 @@ uv run python -m scripts.smoke_services
 uv run python -m features.run --as-of 2016-01       # features, Redis e paridade
 uv run python -m features.training --as-of 2016-01  # point-in-time join do treino
 uv run python -m features.audit                     # prova contra vazamento
+uv run python -m training.train --as-of 2016-01     # treina, calibra e registra no MLflow
+uv run python -m training.backtest --as-of 2016-01  # backtest a posteriori, uma vez
 uv run python -m scripts.verify
 ```
 
@@ -72,11 +74,21 @@ Limite: o detector não enxerga informação do futuro que já venha dentro de u
 
 Tempos de uma única máquina (Windows, 16 threads, 31 GB). Desenho e achados no [ADR-0008](docs/adr/0008-feature-design.md).
 
+## Treino
+
+Regras de decisão escritas antes do primeiro treino ([ADR-0010](docs/adr/0010-evaluation-protocol.md)).
+
+| Modelo | AUC em D0 (13.531 pedidos) | Erro de calibração | AUC no backtest (510.296) |
+|---|---|---|---|
+| Regressão logística (campeã) | 0,6555 | 0,0125 | 0,6333 |
+| LightGBM | 0,6599 | 0,0121 | 0,6368 |
+
+A diferença em D0 não passava do ruído, então ficou o modelo simples. O backtest, feito com rótulos que só existiram depois, mostra o LightGBM 0,0035 melhor. Detalhes no [model card](docs/model-card.md).
+
 ## Resultados
 
 | Item | Valor |
 |---|---|
-| AUC, KS, calibração | pendente |
 | Curva de lucro | pendente |
 | Latência p50 e p95 | pendente |
 | História do drift | pendente |

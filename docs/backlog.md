@@ -1,12 +1,12 @@
 # Backlog por sprint
 
-Uma sprint por fase. Cada uma termina com evidência em `docs/changes/`, revisão do diff, commit e parada à espera do "segue". Tasks são detalhadas quando a sprint começa; abaixo, só a Sprint 1 está detalhada.
+Uma sprint por fase, em sequência (ADR-0009). Cada uma termina com evidência em `docs/changes/`, revisão do diff, commit e merge. Tasks são detalhadas quando a sprint começa.
 
 | Sprint | Marco | Fase | Pronto quando | Status |
 |---|---|---|---|---|
 | 1 | POC | Base e dados | gates verdes, serviços saudáveis, contagem por período | concluída |
-| 2 | POC | Features sem vazamento | teste de vazamento detecta a feature armadilha; offline igual ao online | aguardando aceite |
-| 3 | POC | Treino e registro | um comando treina e registra; execuções comparáveis no MLflow | não iniciada |
+| 2 | POC | Features sem vazamento | teste de vazamento detecta a feature armadilha; offline igual ao online | concluída |
+| 3 | POC | Treino e registro | um comando treina e registra; execuções comparáveis no MLflow | concluída |
 | 4 | MVP | Decisão por lucro | curva em `reports/`; teste com caso à mão | não iniciada |
 | 5 | MVP | Serving | paridade online/lote no golden; entrada inválida recusada; p50 e p95 | não iniciada |
 | 6 | Operação | Drift | sem drift não alerta; injetado alerta e o HTML aponta as features | não iniciada |
@@ -40,11 +40,11 @@ Uma sprint por fase. Cada uma termina com evidência em `docs/changes/`, revisã
 
 ## Entradas já conhecidas para as próximas sprints
 
-- **Sprint 3:** treino com 29 mil linhas; decidir `bad_rate_known` (vazia em 49% a 70% do treino); comparar com e sem o grupo "assumido" do ADR-0003; medir `zip_code` e `addr_state` como proxy; montar o conjunto golden real; model card.
+- **Sprint 7:** o LightGBM ficou 0,0035 acima da logística no backtest; é o candidato natural quando houver mais safras maduras.
 - **Sprint 5:** imagem da API com `libgomp1`; Prometheus e Grafana no Compose; conferir a data da carga online antes de pontuar; lote lendo do offline.
 - **Sprint 7:** o retreino só vê safras maduras na data simulada, então o cenário "promovido" precisa ser desenhado e medido, não presumido.
 
 ## Dívida e pendências
 
 - Sem remoto: o CI nunca rodou e o repositório só existe neste disco.
-- ADRs 0003, 0004, 0007 e 0008 aguardam revisão do Luiz.
+- ADRs 0003, 0004, 0007, 0008 e 0010 aguardam revisão do Luiz.
