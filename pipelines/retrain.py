@@ -18,8 +18,7 @@ import pandas as pd
 from prefect import flow, task
 from prefect.logging import get_run_logger
 
-from data.evidence import refuse_overwrite
-from data.prepare import ROOT
+from data.evidence import refuse_overwrite, reports_root
 from decision import choose
 from decision.profit import profit, recorded_decision
 from features.run import FEAST, redis_address
@@ -31,7 +30,6 @@ from training import train
 from training.data import read_tables, training_window
 from training.golden import verified_golden_ids
 from training.registry import (
-    CHALLENGER,
     CHAMPION,
     MODEL_NAME,
     connect,
@@ -39,7 +37,7 @@ from training.registry import (
     version_of,
 )
 
-REPORTS = ROOT.parent / "reports" / "pipelines"
+REPORTS = reports_root() / "pipelines"
 
 
 def alert_allows_retraining(alert: dict[str, Any] | None) -> bool:
@@ -87,10 +85,12 @@ def train_candidate(as_of: str, scenario: str, model_name: str, gate_months: int
 
 
 @task
-def record_cutoff(as_of: str, scenario: str, model_name: str, gate_months: int) -> None:
+def record_cutoff(
+    as_of: str, scenario: str, model_name: str, gate_months: int, candidate: str
+) -> None:
     choose.run(
         as_of,
-        aliases=(CHALLENGER,),
+        aliases=(candidate,),
         gate_months=gate_months,
         model_name=model_name,
         reports=REPORTS / scenario,
@@ -156,7 +156,7 @@ def retrain(as_of: str, scenario: str, model_name: str = MODEL_NAME) -> dict[str
     logger.info("drift alert for %s: %s", as_of, context["alert"])
 
     candidate = train_candidate(as_of, scenario, model_name, config.gate_months)
-    record_cutoff(as_of, scenario, model_name, config.gate_months)
+    record_cutoff(as_of, scenario, model_name, config.gate_months, candidate)
     gate = evaluate_gate(as_of, model_name, candidate, config)
     logger.info(
         "gate on %s to %s (%s rows): champion v%s AUC %.4f, candidate v%s AUC %.4f, "

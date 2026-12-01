@@ -165,6 +165,9 @@ def create_app(
             logger.error(json.dumps({"event": "store_error", "error": type(error).__name__}))
             raise HTTPException(503, "feature store unavailable") from None
         if frame.empty:
+            # The store may have been emptied by a reload after the month was read.
+            if serving_state()[1] != month:
+                raise HTTPException(503, "features are being reloaded")
             raise HTTPException(404, "loan not in the loaded month")
         if frame["feature_month"].iloc[0] != month:
             raise HTTPException(409, "features of this loan do not match the loaded month")

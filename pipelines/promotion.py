@@ -10,11 +10,11 @@ from pathlib import Path
 
 from mlflow import MlflowClient
 
-from data.prepare import ROOT
+from data.evidence import reports_root
 from decision.profit import recorded_decision
 from training.registry import CHALLENGER, CHAMPION, MODEL_NAME, version_of
 
-LOG = ROOT.parent / "reports" / "pipelines" / "promotions.jsonl"
+LOG = reports_root() / "pipelines" / "promotions.jsonl"
 PREVIOUS = "previous_champion"
 
 
@@ -62,6 +62,7 @@ def rollback(client: MlflowClient, model_name: str = MODEL_NAME, log: Path = LOG
     previous = client.get_model_version(model_name, current).tags.get(PREVIOUS)
     if not previous:
         raise RollbackError(f"version {current} has no previous champion recorded")
+    recorded_decision(client.get_model_version(model_name, previous).tags)
     client.set_registered_model_alias(model_name, CHAMPION, previous)
     _append(
         log,

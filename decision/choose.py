@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 from mlflow import MlflowClient
 
-from data.prepare import ROOT
+from data.evidence import reports_root
 from decision.profit import Economics, Labels, Scores, best_cutoff, curve
 from training.data import read_tables, training_window
 from training.registry import CHALLENGER, CHAMPION, MODEL_NAME, connect, load
@@ -23,7 +23,7 @@ from training.split import make_slices
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-REPORTS = ROOT.parent / "reports" / "decision"
+REPORTS = reports_root() / "decision"
 CUTOFFS = np.round(np.linspace(0.0, 1.0, 1001), 3)
 COST_MULTIPLIERS = (0.5, 1.0, 1.5, 2.0, 3.0)
 TAIL_ALERT_DISTANCE = 0.05
@@ -146,13 +146,15 @@ def run(
     }
     path = reports / f"decision_{as_of}.json"
     recorded = json.loads(path.read_text(encoding="utf-8"))["models"] if path.exists() else {}
-    for alias in aliases:
-        model = load(client, alias, model_name)
+    models = {alias: load(client, alias, model_name) for alias in aliases}
+    # Check every alias first: a refused run must not leave tags half written.
+    for alias, model in models.items():
         earlier = recorded.get(alias, {}).get("version", model.version)
         if earlier != model.version and not overwrite:
             raise SystemExit(
                 f"{path} records version {earlier} as {alias}, not {model.version}: left untouched"
             )
+    for alias, model in models.items():
         scores = model.score(selection)
         choice = choose_cutoff(bad, scores, money)
         record(client, model.version, choice, money, as_of, model_name, overwrite)

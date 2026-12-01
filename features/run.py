@@ -46,6 +46,10 @@ def main(arguments: list[str] | None = None) -> int:
         seconds[name] = round(time.perf_counter() - started, 1)
         print(f"{name}: {seconds[name]}s", flush=True)
 
+    decided = applications[applications["issue_d"] == as_of]
+    if decided.empty:
+        raise SystemExit(f"no applications issued in {options.as_of}")
+
     started = time.perf_counter()
     rows = write_tables(applications, outcomes, applications["issue_d"].max(), TABLES)
     timed("build_tables", started)
@@ -57,18 +61,17 @@ def main(arguments: list[str] | None = None) -> int:
 
     started = time.perf_counter()
     materialize(store, as_of, first_month=applications["issue_d"].min())
-    mark_loaded(redis_address(), options.as_of)
     timed("materialize", started)
 
-    decided = applications[applications["issue_d"] == as_of]
-    if decided.empty:
-        raise SystemExit(f"no applications issued in {options.as_of}")
     sample = decided.sample(min(options.sample, len(decided)), random_state=42)
     entities = entity_frame(sample)
 
     started = time.perf_counter()
     different = online_differences(store, entities)
     timed("parity_check", started)
+    # Serving only ever sees a load that agreed with the offline store.
+    if not different:
+        mark_loaded(redis_address(), options.as_of)
 
     host, port = redis_address().rsplit(":", 1)
     client = redis.Redis(host=host, port=int(port))

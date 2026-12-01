@@ -6,9 +6,9 @@ from typing import Any
 
 import psutil
 
-from data.prepare import ROOT
+from data.evidence import reports_root
 
-REPORTS = ROOT.parent / "reports" / "features"
+REPORTS = reports_root() / "features"
 
 
 def write_report(name: str, content: dict[str, Any]) -> Path:

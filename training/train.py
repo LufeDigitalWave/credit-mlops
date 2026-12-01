@@ -18,8 +18,7 @@ import numpy as np
 import pandas as pd
 
 from data.download import LOCK
-from data.evidence import refuse_overwrite
-from data.prepare import ROOT
+from data.evidence import refuse_overwrite, reports_root
 from training.data import Tables, frame_sha256, git_state, read_tables, training_window
 from training.features import columns_for
 from training.metrics import bootstrap_auc_gain, summary
@@ -48,7 +47,7 @@ from training.split import Slices, make_slices
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-REPORTS = ROOT.parent / "reports" / "training"
+REPORTS = reports_root() / "training"
 CANDIDATES = {
     "logistic": (fit_logistic, LOGISTIC_PARAMS),
     "lightgbm": (fit_lightgbm, LIGHTGBM_PARAMS),
