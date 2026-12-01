@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 (2026-12-01)
+
+### Adicionado
+- Fase 9: motivos do score a partir do LightGBM e explicação opcional por um modelo local (`qwen3.5:4b` no Ollama), com conferência determinística, texto fixo de reserva, golden set e regra registrada antes da avaliação.
+
+### Segurança
+- Pesos do modelo somente leitura enquanto ele serve, depois de confirmar que uma página com DNS rebinding conseguia chamar a API do Ollama.
+- Chamadas locais ignoram proxies; digest conferido antes de cada geração.
+
 ## 1.0.0 (2026-12-01)
 
 ### Adicionado

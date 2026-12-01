@@ -2,7 +2,7 @@
 
 Um pipeline de MLOps para risco de crédito que roda inteiro em uma máquina: features sem informação do futuro, treino rastreado, decisão por lucro, serving online e em lote, monitoramento de drift e retreino com portão de promoção.
 
-Projeto de portfólio. **Não serve para decidir crédito de ninguém.** As fases 1 a 8 estão prontas; a extensão com LLM local (fase 9) não foi iniciada.
+Projeto de portfólio. **Não serve para decidir crédito de ninguém.** As nove fases estão prontas; a última, que explica o score com um modelo de linguagem local, é opcional.
 
 ## O problema
 
@@ -47,13 +47,16 @@ flowchart LR
     mlflow --> drift
     drift -->|alerta| flow[Prefect<br/>retreino e portão]
     flow -->|promove ou recusa| mlflow
+    mlflow --> explain[explain<br/>motivos do score]
+    feast --> explain
+    explain -.->|opcional, só redige| ollama[(Ollama<br/>qwen3.5:4b)]
 ```
 
 Detalhes em [docs/architecture.md](docs/architecture.md) e nas [decisões](docs/adr).
 
 ## Como rodar
 
-Requisitos: Docker com Compose, [uv](https://docs.astral.sh/uv/) e gitleaks (usado pelo gate). O uv instala o Python 3.12. As imagens Docker somam cerca de 7 GB e a pasta de dados, 0,5 GB, fora o ambiente Python. O MLflow ocupa cerca de 2 GB de RAM.
+Requisitos: Docker com Compose, [uv](https://docs.astral.sh/uv/) e gitleaks (usado pelo gate). O uv instala o Python 3.12. As imagens Docker somam cerca de 7 GB e a pasta de dados, 0,5 GB, fora o ambiente Python. O MLflow ocupa cerca de 2 GB de RAM. A explicação opcional pede mais 8,5 GB de imagem, 3,3 GB de pesos e 6 GB de RAM.
 
 Os arquivos em `reports/` são a evidência citada aqui, e treino, decisão, backtest e retreino se recusam a sobrescrevê-los. Para reproduzir, mande os seus relatórios para outra pasta (no PowerShell: `$env:REPORTS_DIR = "reports/local"`):
 
@@ -224,6 +227,28 @@ Latência da versão 7 medida por `serving.loadtest` (`reports/serving/latency_v
 
 Com uma requisição por vez a tabela mostra latência; com 8 e 32, fila num processo só. A mesma versão, medida antes da troca do carregador (via pyfunc), deu p50 de 28,7 ms e 32,3 requisições por segundo (`latency_v7_2016-01.json`). É uma execução de cada, e a causa da diferença não foi isolada.
 
+## Explicação do score
+
+O texto é escrito para o analista de crédito. O código escreve a decisão, a probabilidade e o corte. Os motivos vêm da contribuição de cada feature no cálculo do LightGBM, e um modelo local (`qwen3.5:4b`, no Ollama) só redige uma frase por motivo. Frase que não passa numa conferência feita por código vira um texto fixo ([ADR-0016](docs/adr/0016-explanation-rule.md)). Comandos em [explain/README.md](explain/README.md).
+
+Resposta do modelo ao primeiro caso reservado, escrito à mão (`reports/explain/eval_test.json`):
+
+- O comprometimento da renda com dívidas de 28,5% aumenta o risco estimado.
+- A pontuação FICO de 662 aumenta o risco estimado.
+- As consultas de crédito recentes de 4 aumentam o risco estimado.
+- A renda anual declarada de US$ 24.000 aumenta o risco estimado.
+
+A regra de avaliação, os casos e o prompt entraram no git antes de o modelo ver o conjunto reservado. Depois disso a conferência ficou mais estrita, por achados de revisão, e as mesmas respostas foram julgadas de novo sem perguntar nada ao modelo.
+
+| 30 casos reservados (mínimo: 90%) | Regra registrada antes | Regra final |
+|---|---|---|
+| Passam na primeira tentativa | 29 (96,7%) | 28 (93,3%) |
+| Trecho proibido em resposta aceita | nenhum | nenhum |
+
+Cinco casos repetidos deram a mesma saída. Em CPU, cada pedido levou 18,3 s no p50 e 24,3 s no p95 no conjunto de desenvolvimento (8 casos); na rodada reservada, com a máquina ocupada por testes, 21,8 e 33,3 s.
+
+A taxa de aprovação mede obediência às regras e não diz se o texto é útil. Com o prompt e a conferência que o tornam verificável, o modelo escreve quase o texto fixo: junta tudo em uma frase, põe o artigo e às vezes começa com "Neste cálculo", a um custo de cerca de 20 segundos por pedido. Uma frase aceita ainda tem erro de concordância ("Os total de contas de crédito"). Pela regra escrita antes, o modelo é o padrão; `use_model = false` em `explain/settings.toml` volta ao texto fixo.
+
 ## Limitações
 
 - Só há resultado de empréstimos aprovados pela plataforma: nada aqui vale para quem foi recusado.
@@ -233,6 +258,7 @@ Com uma requisição por vez a tabela mostra latência; com 8 e 32, fila num pro
 - Monitor, retreino e lote rodam por comando; não há agendamento.
 - O prazo de validade das features vale no join offline; a leitura online devolve o que foi carregado.
 - Serviços sem autenticação, publicados só em `127.0.0.1`. Outros contêineres da mesma máquina também alcançam essas portas, e quem escreve no MLflow escolhe o modelo servido. Não exponha este Compose ([riscos](docs/threat-model.md)).
+- A explicação só existe para o LightGBM: depois de um rollback para a versão 2, o comando recusa. Os motivos são relativos à média do modelo e não são causas.
 - O workflow de CI está escrito e nunca rodou: o repositório não tem remoto.
 - A sequência de comandos acima nunca foi executada inteira, do zero, em outra máquina.
 

@@ -16,6 +16,28 @@ O ADR-0006 pede um modelo local que escreva a explicação a partir dos motivos 
 6. **Critério.** O modelo vira o padrão de `explain.run` (`use_model = true`) só se pelo menos **90%** dos casos reservados passarem na primeira tentativa **e nenhum** trecho proibido do caso (`never`) aparecer numa resposta aceita. Latência e repetibilidade são registradas, sem meta.
 7. O limiar não muda depois do resultado, e o modelo não é trocado para passar. Reprovar é um resultado válido: o texto fixo continua sendo o padrão.
 
+## Mudanças depois do prompt congelado
+
+A decisão acima é a que valeu na rodada (`3557a49`). A revisão de código e a de segurança apertaram a conferência depois:
+
+| Mudança | Quando em relação ao resultado reservado |
+|---|---|
+| Só palavras permitidas em volta do nome, do valor e do sentido; valor não vale dentro de outra palavra (`2eaa8bc`) | commitada antes de o resultado existir |
+| Sinais e unidades soltos recusados (`-712`, `0,41%`); digest conferido a cada geração; volume somente leitura (`bb2264b`) | escrita antes de o resultado ser lido, commitada depois |
+
+O limiar não mudou. As respostas gravadas foram julgadas de novo (`explain.evaluate --split test --rescore`), sem consultar o modelo.
+
+## Resultado (01/12/2026)
+
+| Medida, 30 casos reservados | Regra da rodada | Regra final |
+|---|---|---|
+| Passam na primeira tentativa | 29 | 28 |
+| Trechos proibidos aceitos | 0 | 0 |
+
+Recusas: `t05` omitiu um valor; `t23` trocou "contas de crédito abertas" por "total de contas de crédito abertas", que a regra da rodada deixou passar. Cinco repetições iguais. Latência por pedido: p50 21,8 s e p95 33,3 s, com testes rodando na mesma máquina; no desenvolvimento, 18,3 e 24,3 s.
+
+Pelo item 6, `use_model = true`. A leitura das respostas mostra que o modelo segue o sentido recebido mesmo quando ele contraria a intuição, e que escreve quase o texto fixo, com um erro de concordância aceito (`t04`). O benefício sobre o texto fixo é pequeno para o custo.
+
 ## Alternativas consideradas
 - Só o texto fixo: é o baseline; não cobre o pedido de LLMOps, mas continua sendo a resposta quando o modelo falha.
 - Modelo juiz: segundo texto não verificado sobre o primeiro.

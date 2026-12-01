@@ -27,6 +27,9 @@ flowchart LR
     mlflow --> drift
     drift -->|alerta| prefect[Prefect<br/>retreino e portão]
     prefect --> mlflow
+    mlflow --> explain[explain<br/>motivos e conferência]
+    feast --> explain
+    explain -.->|fator, valor e sentido| ollama[(Ollama<br/>opcional)]
 ```
 
 ## Componentes e donos do dado
@@ -44,6 +47,8 @@ flowchart LR
 | `monitoring/` | referência, janelas e alertas | 6 |
 | `pipelines/` | flow de retreino, portão, promoção e rollback | 7 |
 | Prefect | execuções dos flows | 7 |
+| `explain/` | rótulos, conferência, prompt, golden do modelo de linguagem | 9 |
+| Ollama (perfil `llm`) | pesos do modelo, em volume somente leitura enquanto serve | 9 |
 
 ## Fronteiras de confiança
 
@@ -51,7 +56,8 @@ flowchart LR
 2. Requisição à API: host, tamanho e formato validados na borda.
 3. Registro de modelos: o artefato é dado não confiável; o carregador lê um arquivo skops com lista fechada de tipos.
 4. Serviços: portas só em `127.0.0.1`; o Postgres não é publicado e fica em rede interna.
-5. Redes do Compose: dados (`default`), painéis (`monitoring`), Prefect (`orchestration`) e Postgres (`backend`). Não impedem um contêiner de alcançar as portas do host ([riscos](threat-model.md)).
+5. Redes do Compose: dados (`default`), painéis (`monitoring`), Prefect (`orchestration`), Postgres (`backend`) e modelo de linguagem (`llm`). Não impedem um contêiner de alcançar as portas do host ([riscos](threat-model.md)).
+6. Texto do modelo de linguagem: não confiável até passar pela conferência.
 
 ## O que acontece quando algo cai
 
@@ -61,6 +67,7 @@ flowchart LR
 | Postgres fora | MLflow não sobe (`depends_on` com healthcheck) |
 | Redis fora | API responde 503, sem valor padrão |
 | MLflow fora | API segue com o modelo já carregado |
+| Ollama fora | `explain.run` usa o texto fixo; a API de score não depende dele |
 
 ## Onde o Python roda
 
