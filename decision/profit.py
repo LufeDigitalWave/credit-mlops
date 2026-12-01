@@ -67,9 +67,7 @@ def curve(
                 "realized_profit": profit(bad, probabilities, float(cutoff), economics),
                 # What the model itself expects, before outcomes are known.
                 "expected_profit": float(
-                    np.sum(
-                        (1 - chosen) * economics.gain_per_good - chosen * economics.cost_per_bad
-                    )
+                    np.sum((1 - chosen) * economics.gain_per_good - chosen * economics.cost_per_bad)
                 ),
             }
         )
