@@ -29,6 +29,8 @@ TRUSTED_PREFIXES = ("sklearn.", "lightgbm.", "numpy.", "scipy.", "collections.")
 
 
 def connect() -> MlflowClient:
+    # MLflow prints an emoji with each run link, which a cp1252 Windows console cannot encode.
+    os.environ.setdefault("MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT", "true")
     uri = os.environ.get("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000")
     mlflow.set_tracking_uri(uri)
     return MlflowClient()
