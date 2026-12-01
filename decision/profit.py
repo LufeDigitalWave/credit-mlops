@@ -1,5 +1,6 @@
 """The one decision rule of the project and the profit it produces."""
 
+import math
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -22,8 +23,9 @@ class Economics:
     cost_per_bad: float
 
     def __post_init__(self) -> None:
-        if not (self.gain_per_good > 0 and self.cost_per_bad > 0):
-            raise ValueError("gain_per_good and cost_per_bad must be positive")
+        amounts = (self.gain_per_good, self.cost_per_bad)
+        if not all(math.isfinite(amount) and amount > 0 for amount in amounts):
+            raise ValueError("gain_per_good and cost_per_bad must be positive and finite")
 
     @classmethod
     def from_toml(cls, path: Path = CONFIG) -> "Economics":
@@ -50,9 +52,13 @@ def recorded_decision(tags: Mapping[str, str]) -> tuple[float, Economics]:
         economics = Economics(
             float(tags["decision_gain_per_good"]), float(tags["decision_cost_per_bad"])
         )
-        return float(tags["decision_cutoff"]), economics
+        cutoff = float(tags["decision_cutoff"])
     except KeyError as missing:
         raise ValueError(f"model version has no recorded decision (missing {missing})") from None
+    # `p <= cutoff` with nan rejects everyone and with inf approves everyone.
+    if not 0 <= cutoff <= 1:
+        raise ValueError(f"recorded cutoff is not a probability: {cutoff}")
+    return cutoff, economics
 
 
 def profit(bad: Labels, probabilities: Scores, cutoff: float, economics: Economics) -> float:

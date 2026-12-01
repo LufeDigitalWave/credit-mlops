@@ -10,6 +10,7 @@ from typing import Annotated, Any, Literal, Protocol
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from prometheus_client import (
     CONTENT_TYPE_LATEST,
@@ -28,6 +29,9 @@ logger = logging.getLogger("serving")
 MAX_BODY_BYTES = 1024
 ROUTES = ("/v1/score", "/ready", "/health", "/metrics")
 QUIET_ROUTES = ("/health", "/metrics")
+# This machine, and the name Prometheus uses inside the Compose network. Any other
+# Host header is a web page reaching the port through its own DNS name.
+ALLOWED_HOSTS = ("localhost", "127.0.0.1", "api")
 
 
 class FeatureReader(Protocol):
@@ -85,7 +89,12 @@ def create_app(
     features: FeatureReader,
     lifespan: Callable[[FastAPI], AbstractAsyncContextManager[None]] | None = None,
 ) -> FastAPI:
-    app = FastAPI(title="credit-risk scoring", version="1", lifespan=lifespan)
+    # The built-in documentation pages load their scripts from a CDN.
+    app = FastAPI(
+        title="credit-risk scoring", version="1", lifespan=lifespan, docs_url=None, redoc_url=None
+    )
+    # Added first, so the observer below wraps it and refusals are counted too.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(ALLOWED_HOSTS))
     metrics = Metrics()
 
     @app.middleware("http")
@@ -165,6 +174,9 @@ def create_app(
             logger.error(json.dumps({"event": "store_error", "error": type(error).__name__}))
             raise HTTPException(503, "feature store unavailable") from None
         if frame.empty:
+            # The store may have been emptied by a reload after the month was read.
+            if serving_state()[1] != month:
+                raise HTTPException(503, "features are being reloaded")
             raise HTTPException(404, "loan not in the loaded month")
         if frame["feature_month"].iloc[0] != month:
             raise HTTPException(409, "features of this loan do not match the loaded month")

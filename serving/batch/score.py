@@ -19,7 +19,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from data.prepare import PROCESSED, ROOT, SplitConfig
+from data.evidence import reports_root
+from data.prepare import PROCESSED, SplitConfig
 from features.run import FEAST, redis_address
 from features.store import entity_frame, historical_features, open_store
 from serving.core import Decider, load_decider
@@ -27,8 +28,8 @@ from training.golden import verified_golden_ids
 from training.registry import CHAMPION, connect, version_of
 
 SCORES = PROCESSED / "scores"
-GOLDEN_REPORTS = ROOT.parent / "reports" / "golden"
-SERVING_REPORTS = ROOT.parent / "reports" / "serving"
+GOLDEN_REPORTS = reports_root() / "golden"
+SERVING_REPORTS = reports_root() / "serving"
 Join = Callable[[pd.DataFrame], pd.DataFrame]
 
 
@@ -87,7 +88,13 @@ def score_portfolio(
         "cutoff": decider.cutoff,
         "months": summary,
     }
-    _write_json(out / "manifest.json", manifest)
+    target = out / "manifest.json"
+    if target.exists():
+        earlier = json.loads(target.read_text(encoding="utf-8"))
+        same = all(earlier.get(k) == manifest[k] for k in ("model_version", "cutoff"))
+        if same:
+            manifest["months"] = dict(sorted({**earlier["months"], **summary}.items()))
+    _write_json(target, manifest)
     return manifest
 
 

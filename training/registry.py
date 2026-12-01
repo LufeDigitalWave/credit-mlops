@@ -1,12 +1,15 @@
 """Everything the pipeline needs from the MLflow server and its model registry.
 
-Aliases replace the deprecated stages (ADR-0004). Models are stored with skops,
-which loads only the types explicitly allowed, instead of unpickling anything.
+Aliases replace the deprecated stages (ADR-0004). Whoever can write to the server
+is not trusted to run code here: a model is read from one skops file with a fixed
+name and a fixed list of types. The artifact never says how it is to be loaded.
 """
 
 import os
+import tempfile
 from collections.abc import Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import mlflow
@@ -16,7 +19,7 @@ import pandas as pd
 import skops.io
 from mlflow import MlflowClient
 from mlflow.exceptions import MlflowException
-from mlflow.models import infer_signature
+from mlflow.models import Model, infer_signature
 
 from training.features import model_input
 from training.model import probability
@@ -25,7 +28,19 @@ MODEL_NAME = "credit-risk"
 EXPERIMENT = "credit-risk"
 CHAMPION = "champion"
 CHALLENGER = "challenger"
-TRUSTED_PREFIXES = ("sklearn.", "lightgbm.", "numpy.", "scipy.", "collections.")
+MODEL_FILE = "model.skops"
+# What the two candidates carry beyond the skops defaults. A new kind of model
+# means adding its types here, in a reviewed change.
+TRUSTED_TYPES = frozenset(
+    {
+        "collections.OrderedDict",
+        "lightgbm.basic.Booster",
+        "lightgbm.sklearn.LGBMClassifier",
+        "numpy.dtype",
+        "sklearn.calibration._CalibratedClassifier",
+        "sklearn.calibration._SigmoidCalibration",
+    }
+)
 
 
 def connect() -> MlflowClient:
@@ -36,13 +51,24 @@ def connect() -> MlflowClient:
     return MlflowClient()
 
 
-def trusted_types(model: Any) -> list[str]:
-    """Types skops must be told to trust; anything outside the model libraries is refused."""
-    found: list[str] = sorted(skops.io.get_untrusted_types(data=skops.io.dumps(model)))
-    foreign = [name for name in found if not name.startswith(TRUSTED_PREFIXES)]
+def _allowed(found: list[str]) -> list[str]:
+    foreign = sorted(set(found) - TRUSTED_TYPES)
     if foreign:
         raise ValueError(f"model carries unexpected types: {foreign}")
-    return found
+    return sorted(found)
+
+
+def trusted_types(model: Any) -> list[str]:
+    """Types skops must be told to trust; anything outside the list is refused."""
+    return _allowed(skops.io.get_untrusted_types(data=skops.io.dumps(model)))
+
+
+def read_model(directory: Path) -> Any:
+    """Build the model of a downloaded artifact without running anything it brings."""
+    path = directory / MODEL_FILE
+    if not path.is_file():
+        raise ValueError(f"model artifact has no {MODEL_FILE}")
+    return skops.io.load(path, trusted=_allowed(skops.io.get_untrusted_types(file=path)))
 
 
 def log_candidate(
@@ -80,8 +106,7 @@ class LoadedModel:
 
     def score(self, frame: pd.DataFrame) -> npt.NDArray[np.float64]:
         """Probability of default for rows that carry the served feature columns."""
-        result = self.model.predict(model_input(frame, self.columns))
-        return np.asarray(result, dtype="float64")[:, 1]
+        return np.asarray(probability(self.model, frame, self.columns), dtype="float64")
 
 
 def load(client: MlflowClient, alias_or_version: str, name: str = MODEL_NAME) -> LoadedModel:
@@ -90,17 +115,18 @@ def load(client: MlflowClient, alias_or_version: str, name: str = MODEL_NAME) ->
         version = client.get_model_version(name, alias_or_version)
     else:
         version = client.get_model_version_by_alias(name, alias_or_version)
-    model = mlflow.pyfunc.load_model(f"models:/{name}/{version.version}")
-    schema = model.metadata.get_input_schema()
+    with tempfile.TemporaryDirectory() as folder:
+        # Not pyfunc.load_model: that obeys the artifact on format, trusted types and code.
+        local = Path(
+            mlflow.artifacts.download_artifacts(
+                artifact_uri=f"models:/{name}/{version.version}", dst_path=folder
+            )
+        )
+        model = read_model(local)
+        schema = Model.load(str(local)).get_input_schema()  # type: ignore[no-untyped-call]
     return LoadedModel(
         version=str(version.version),
         columns=[str(name) for name in schema.input_names()],
         tags=dict(version.tags),
         model=model,
     )
-
-
-def in_memory_score(
-    model: Any, frame: pd.DataFrame, columns: Sequence[str]
-) -> npt.NDArray[np.float64]:
-    return probability(model, frame, columns)

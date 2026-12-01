@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 1.0.0 (2026-12-01)
 
 ### Adicionado
 - Fase 1: ferramentas do repositório, dependências fixadas e gate local.
@@ -17,3 +17,13 @@
 - Fase 6: drift por PSI com Evidently, regra fixada antes das janelas, controle sem drift, drift injetado e série dos 36 meses.
 - Corrigido na Fase 6: telemetria do Evidently e do MLflow desligada.
 - Fase 7: flow de retreino no Prefect, portão de promoção, rollback e dois cenários reais (um recusado, um promovido).
+- Fase 8: README como estudo de caso, modelo de post-mortem e lista de imagens.
+
+### Segurança
+- O carregador de modelo deixou de obedecer ao artefato: antes, quem escrevesse no MLflow executava código.
+- API do Prefect fechada para outras páginas do navegador; redes do Compose separadas; Postgres com menos capacidades.
+- API recusa `Host` desconhecido e não serve mais `/docs` e `/redoc`.
+- Corte, ganho e custo gravados no modelo passam a ser validados.
+
+### Corrigido
+- Oito achados da revisão de código antes do release, entre eles evidência sobrescrita ao reproduzir e carga marcada como servida antes da paridade.

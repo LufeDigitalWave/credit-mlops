@@ -13,6 +13,7 @@ from typing import Any
 import pandas as pd
 
 from data.download import LOCK, TARGET, sha256
+from data.evidence import reports_root
 
 # Allowlist: a column is a feature only if it is known at application time.
 # LC's own risk output (int_rate, grade, sub_grade) and funding data are left out.
@@ -62,7 +63,7 @@ PERIODS = ("train", "validation", "gap", "production")
 ROOT = Path(__file__).resolve().parent
 SPLIT = ROOT / "split.toml"
 PROCESSED = ROOT / "processed"
-REPORT = ROOT.parent / "reports" / "data" / "split_counts.json"
+REPORT = reports_root() / "data" / "split_counts.json"
 
 
 @dataclass(frozen=True)

@@ -25,7 +25,8 @@ import pandas as pd
 from evidently import DataDefinition, Dataset, Report
 from evidently.presets import DataDriftPreset
 
-from data.prepare import ROOT, SplitConfig
+from data.evidence import reports_root
+from data.prepare import SplitConfig
 from features.build import application_features
 from features.run import FEAST, redis_address
 from features.store import APPLICATION_VIEW, entity_frame, historical_features, open_store
@@ -45,7 +46,7 @@ SCORE = "score"
 MISSING_SUFFIX = "__is_missing"
 SEED = 42
 CONFIG = Path(__file__).resolve().parent / "drift.toml"
-REPORTS = ROOT.parent / "reports" / "monitoring"
+REPORTS = reports_root() / "monitoring"
 
 
 def version_reports(version: str) -> Path:
@@ -246,6 +247,13 @@ def windows(
     return results
 
 
+def series_name(requested: str | None, windows_measured: list[str]) -> str:
+    """Only the full production run writes the series the documents cite."""
+    if requested is None:
+        return "series"
+    return f"series_{windows_measured[0]}_{windows_measured[-1]}"
+
+
 def series_chart(results: list[dict[str, Any]], limits: Limits, path: Path) -> None:
     labels = [r["window"] for r in results]
     figure, (top, bottom) = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
@@ -300,10 +308,11 @@ def main(arguments: list[str] | None = None) -> int:
             ],
         }
         reports = version_reports(monitor.decider.model.version)
-        (reports / "series.json").write_text(
+        name = series_name(options.months, [r["window"] for r in results])
+        (reports / f"{name}.json").write_text(
             json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n"
         )
-        series_chart(results, monitor.limits, reports / "psi_series.png")
+        series_chart(results, monitor.limits, reports / f"psi_{name}.png")
         print(json.dumps({k: v for k, v in summary.items() if k != "series"}))
     return 0
 

@@ -17,6 +17,9 @@ __pycache__/
 .coverage
 htmlcov/
 
+# reproduction runs (REPORTS_DIR=reports/local)
+reports/local/
+
 # generated Evidently reports, several MB each
 reports/monitoring/*/html/
 

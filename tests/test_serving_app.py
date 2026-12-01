@@ -15,7 +15,7 @@ def client_with(features: Features, loaded: bool = True) -> TestClient:
     provider = ModelProvider(lambda: "7", decider)
     if loaded:
         provider.refresh()
-    return TestClient(create_app(provider, features))
+    return TestClient(create_app(provider, features), base_url="http://localhost")
 
 
 def score(client: TestClient, body: Any) -> Any:
@@ -160,3 +160,24 @@ def test_each_app_counts_only_its_own_requests() -> None:
     score(first, {"loan_id": 1})
 
     assert 'status="200"} 1.0' not in second.get("/metrics").text
+
+
+@pytest.mark.parametrize("host", ["localhost:8000", "127.0.0.1:8000", "api:8000"])
+def test_the_names_the_stack_uses_are_accepted(host: str) -> None:
+    assert client_with(Features()).get("/ready", headers={"host": host}).status_code == 200
+
+
+def test_another_host_name_gets_no_score_and_no_metrics() -> None:
+    client = client_with(Features())
+    foreign = {"host": "attacker.example"}
+
+    scored = client.post("/v1/score", json={"loan_id": 1}, headers=foreign)
+
+    assert scored.status_code == 400
+    assert "probability_of_default" not in scored.text
+    assert client.get("/metrics", headers=foreign).status_code == 400
+
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc"])
+def test_no_page_loads_scripts_from_elsewhere(path: str) -> None:
+    assert client_with(Features()).get(path).status_code == 404

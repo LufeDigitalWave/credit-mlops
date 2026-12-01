@@ -136,6 +136,7 @@ def tagged(registry: Registry, version: str) -> None:
 
 def test_promotion_records_who_was_champion_and_rollback_returns(tmp_path: Path) -> None:
     registry, log = Registry("2"), tmp_path / "promotions.jsonl"
+    tagged(registry, "2")
     tagged(registry, "5")
 
     promote(registry, "5", "m", "won the gate", log)  # type: ignore[arg-type]
@@ -170,6 +171,7 @@ def test_rollback_without_a_previous_champion_is_refused_and_so_is_a_repeat(
     with pytest.raises(RollbackError):
         rollback(registry, "m", log)  # type: ignore[arg-type]
 
+    tagged(registry, "2")
     tagged(registry, "5")
     promote(registry, "5", "m", "r", log)  # type: ignore[arg-type]
     rollback(registry, "m", log)  # type: ignore[arg-type]
@@ -196,3 +198,13 @@ def test_evidence_of_an_earlier_run_is_not_overwritten(tmp_path: Path) -> None:
 
     with pytest.raises(SystemExit, match="earlier run"):
         refuse_overwrite(report, "pick another name")
+
+
+def test_rollback_checks_that_the_target_can_be_served(tmp_path: Path) -> None:
+    registry, log = Registry("2"), tmp_path / "log"
+    tagged(registry, "5")
+    promote(registry, "5", "m", "r", log)  # type: ignore[arg-type]
+
+    with pytest.raises(ValueError, match="no recorded decision"):
+        rollback(registry, "m", log)  # type: ignore[arg-type]
+    assert registry.alias == "5"

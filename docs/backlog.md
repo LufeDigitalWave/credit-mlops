@@ -11,7 +11,7 @@ Uma sprint por fase, em sequência (ADR-0009). Cada uma termina com evidência e
 | 5 | MVP | Serving | paridade online/lote no mês servido; entrada inválida recusada; p50 e p95 | concluída |
 | 6 | Operação | Drift | sem drift não alerta; injetado alerta e o HTML aponta as features | concluída |
 | 7 | Operação | Retreino | um promovido e um recusado, com logs; rollback | concluída |
-| 8 | Release 1.0 | Documentação | README, diagrama, post-mortem, lista de imagens | não iniciada |
+| 8 | Release 1.0 | Documentação | README, diagrama, post-mortem, lista de imagens | concluída |
 | 9 | Extensão | LLM local | explicação avaliada por golden set; modelo aprovado antes do download | não iniciada |
 
 ## Sprint 1
@@ -48,4 +48,6 @@ Uma sprint por fase, em sequência (ADR-0009). Cada uma termina com evidência e
 ## Dívida e pendências
 
 - Sem remoto: o CI nunca rodou e o repositório só existe neste disco.
-- ADRs 0003, 0004, 0007, 0008, 0010, 0011, 0012, 0013 e 0014 aguardam revisão do Luiz.
+- ADRs 0003, 0004, 0007, 0008, 0010, 0011, 0012, 0013, 0014 e 0015 aguardam revisão do Luiz.
+- Antes de um primeiro push: o histórico tem um caminho do perfil local em versões antigas de `proxima-conversa/PROMPT.md` e o e-mail pessoal nos metadados dos commits. Reescrever histórico é decisão do Luiz.
+- Contêineres alcançam as portas do host por `host.docker.internal`; fechar isso pede autenticação nos serviços.

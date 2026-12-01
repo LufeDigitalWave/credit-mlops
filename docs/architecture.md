@@ -1,6 +1,6 @@
 # Arquitetura
 
-Tudo no diagrama existe até a Fase 7.
+Tudo no diagrama existe.
 
 ```mermaid
 flowchart LR
@@ -23,7 +23,8 @@ flowchart LR
     redis --> api
     mlflow --> batch[scoring em lote]
     api --> prom[Prometheus] --> grafana[Grafana]
-    batch --> drift[Evidently + PSI]
+    feast --> drift[Evidently + PSI]
+    mlflow --> drift
     drift -->|alerta| prefect[Prefect<br/>retreino e portão]
     prefect --> mlflow
 ```
@@ -47,8 +48,10 @@ flowchart LR
 ## Fronteiras de confiança
 
 1. Arquivo baixado da internet: dado não confiável; conferido por checksum e nunca executado.
-2. Requisição à API: validada na borda.
-3. Serviços: portas só em `127.0.0.1`; o Postgres não é publicado e fica em rede interna.
+2. Requisição à API: host, tamanho e formato validados na borda.
+3. Registro de modelos: o artefato é dado não confiável; o carregador lê um arquivo skops com lista fechada de tipos.
+4. Serviços: portas só em `127.0.0.1`; o Postgres não é publicado e fica em rede interna.
+5. Redes do Compose: dados (`default`), painéis (`monitoring`), Prefect (`orchestration`) e Postgres (`backend`). Não impedem um contêiner de alcançar as portas do host ([riscos](threat-model.md)).
 
 ## O que acontece quando algo cai
 
