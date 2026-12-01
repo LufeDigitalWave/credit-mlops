@@ -1,0 +1,5 @@
+# Promotion rule, fixed before the first retraining (docs/adr/0014-promotion-gate.md).
+min_auc_gain = 0.005
+max_ece_increase = 0.01
+gate_months = 4
+resamples = 1000
