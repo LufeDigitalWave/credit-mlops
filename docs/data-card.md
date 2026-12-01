@@ -12,7 +12,7 @@
 | Licença | "CC0: Public Domain" segundo a API do Kaggle |
 | Ressalva | quem declarou a licença foi o autor do upload, não a LendingClub, e ele registra que o site original passou a exigir aceite de termos. Uso restrito a estudo e portfólio; o dado não é redistribuído |
 
-O zip completo do dataset tem cerca de 1,36 GB e inclui os pedidos recusados, que este projeto não usa. A API de metadados informava 648 MB.
+O download do dataset inteiro anuncia 1.356.507.910 bytes (a API de metadados informava 648 MB). Este projeto baixa só o arquivo de empréstimos aprovados.
 
 ## Conteúdo medido
 
