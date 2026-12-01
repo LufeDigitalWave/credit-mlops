@@ -4,7 +4,7 @@ Uma sprint por fase. Cada uma termina com evidência em `docs/changes/`, revisã
 
 | Sprint | Marco | Fase | Pronto quando | Status |
 |---|---|---|---|---|
-| 1 | POC | Base e dados | gates verdes, serviços saudáveis, contagem por período | aguardando aceite |
+| 1 | POC | Base e dados | gates verdes, serviços saudáveis, contagem por período | concluída |
 | 2 | POC | Features sem vazamento | teste de vazamento detecta a feature armadilha; offline igual ao online | não iniciada |
 | 3 | POC | Treino e registro | um comando treina e registra; execuções comparáveis no MLflow | não iniciada |
 | 4 | MVP | Decisão por lucro | curva em `reports/`; teste com caso à mão | não iniciada |
@@ -36,4 +36,4 @@ Uma sprint por fase. Cada uma termina com evidência em `docs/changes/`, revisã
 ## Dívida e pendências
 
 - Sem remoto: o CI nunca rodou e o repositório só existe neste disco.
-- Datas do split e ADRs 0003, 0004 e 0007 aguardam revisão do Luiz.
+- ADRs 0003, 0004 e 0007 aguardam revisão do Luiz.

@@ -1,6 +1,6 @@
 # ADR-0002: split temporal com safras maduras
 
-- **Status:** proposta (a regra de safras maduras foi decidida pelo Luiz; as datas aguardam a revisão dele)
+- **Status:** aceita em 30/11/2026 ("Segue com este split", D0 em 2016-01)
 - **Data:** 2026-11-30
 - **Decisor:** Luiz
 
