@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+env:
+  DO_NOT_TRACK: "true"
+  MLFLOW_DISABLE_TELEMETRY: "true"
+
 jobs:
   quality:
     runs-on: ubuntu-24.04

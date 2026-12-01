@@ -53,6 +53,9 @@ services:
     build:
       context: docker/mlflow
     image: credit-mlops/mlflow:3.18.0
+    environment:
+      MLFLOW_DISABLE_TELEMETRY: "true"
+      DO_NOT_TRACK: "true"
     cap_drop: [ALL]
     command:
       - mlflow
@@ -89,6 +92,8 @@ services:
       MLFLOW_HTTP_REQUEST_TIMEOUT: "10"
       MLFLOW_HTTP_REQUEST_MAX_RETRIES: "2"
       MLFLOW_DISABLE_AGENT_HINT: "1"
+      MLFLOW_DISABLE_TELEMETRY: "true"
+      DO_NOT_TRACK: "true"
       FEAST_REDIS: redis:6379
       # Written on the host by features.run; the API only reads it.
       FEAST_REGISTRY: /state/registry.db
