@@ -1,6 +1,6 @@
 # Arquitetura
 
-Linha cheia: existe na Fase 1. Linha tracejada: planejado.
+Linha cheia: existe até a Fase 2. Linha tracejada: planejado.
 
 ```mermaid
 flowchart LR
@@ -9,9 +9,11 @@ flowchart LR
     prepare --> apps[(applications.parquet)]
     prepare --> outs[(outcomes.parquet<br/>label_available_at)]
 
-    apps -.-> feast[Feast]
-    outs -.->|só rótulo já disponível| feast
-    feast -.-> redis[(Redis<br/>online store)]
+    apps --> build[features.build<br/>agregados mensais]
+    outs -->|só rótulo já disponível| build
+    build --> feast[Feast<br/>DuckDB offline]
+    feast --> redis[(Redis<br/>online store)]
+    audit[features.audit<br/>detector de vazamento] --- build
     feast -.-> train[training<br/>logística + boosting]
     train -.-> mlflow[MLflow<br/>tracking e registry]
     mlflow --- pg[(Postgres)]
@@ -33,7 +35,7 @@ flowchart LR
 | `data/` | bruto, `applications`, `outcomes`, contagens | 1 |
 | Postgres | metadados do MLflow | 1 |
 | MLflow | execuções, artefatos e aliases | 1 (serviço), 3 (uso) |
-| Redis | valores online das features | 1 (serviço), 2 (uso) |
+| Redis | valores online das features, reconstruíveis | 1 (serviço), 2 (uso) |
 | `features/` | definições do Feast e transformações | 2 |
 | `training/`, `decision/` | modelo, calibração e corte | 3 e 4 |
 | `serving/` | API e job de lote | 5 |

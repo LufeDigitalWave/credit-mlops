@@ -38,6 +38,8 @@ Mostrar, com execução real e reproduzível, um modelo de crédito que não vaz
 - Dependências: `uv sync`
 - Verificação completa: `uv run python -m scripts.verify`
 - Dados: `uv run python -m data.download` e `uv run python -m data.prepare`
+- Features: `uv run python -m features.run --as-of 2016-01`, `features.training` e `features.audit`
+- O gate completo precisa dos serviços no ar (testes de integração com Redis)
 - Serviços: `docker compose up -d --wait`
 
 ## Onde ler

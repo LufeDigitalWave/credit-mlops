@@ -16,6 +16,17 @@ Só entra em `applications` a coluna listada em `data/prepare.py` (`FEATURE_COLU
 
 ## Consequências
 - AUC provavelmente menor do que em projetos que usam a nota da plataforma.
-- Suposição não verificada: os atributos de birô permitidos refletem a data do pedido. Conferir no dicionário de dados na Fase 2.
-- `mort_acc` está vazio em 100% do treino e 25,96% da validação, e preenchido depois. Usá-la criaria drift artificial; a Fase 2 decide excluir ou tratar.
+- `mort_acc` está vazio em 100% do treino e 25,96% da validação, e preenchido depois. Fica fora das features (Fase 2).
+- Parte das colunas é conhecida no pedido só por suposição (tabela abaixo). A Fase 3 mede o modelo com e sem esse grupo.
 - `zip_code` e `addr_state` podem funcionar como proxy de característica protegida. A Fase 3 mede o efeito antes de mantê-las.
+
+## Quando cada coluna é conhecida (revisão da Fase 2)
+
+O dicionário oficial da LendingClub não foi obtido.
+
+| Grupo | Colunas | Apoio |
+|---|---|---|
+| Confirmado | `loan_amnt`, `annual_inc`, `dti`, `fico_range_low`, `fico_range_high`, `emp_length`, `home_ownership`, `purpose`, `addr_state`, `zip_code` | mantidas como dados do pedido no recorte "granting" do Zenodo 11295916; um espelho do dicionário no CRAN diz que CEP e estado vêm do pedido e que a finalidade é informada pelo tomador |
+| Assumido | `delinq_2yrs`, `earliest_cr_line`, `inq_last_6mths`, `open_acc`, `pub_rec`, `revol_bal`, `revol_util`, `total_acc`, `pub_rec_bankruptcies`, `verification_status`, `application_type` | sem fonte sobre a data de referência |
+
+Triagem nos dados (`uv run python -m features.audit`): nenhuma coluna numérica permitida passa de AUC 0,6013 sozinha, enquanto `last_fico_range_high`, atualizada depois da concessão e fora das features, chega a 0,9121. Isso indica que o grupo numérico não foi atualizado com o resultado, mas não prova a data de cada coluna.
