@@ -1,0 +1,51 @@
+[project]
+name = "credit-mlops"
+version = "0.1.0"
+description = "End-to-end MLOps pipeline for credit risk (portfolio project)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # <3: feast 0.68 and mlflow 3.18, planned for the next phases, do not accept pandas 3.
+    "pandas>=2.3,<3",
+    "pyarrow>=17",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.13",
+    "pandas-stubs>=2.3,<3",
+    "pip-audit>=2.7",
+    "pytest>=8.3",
+    "pytest-cov>=6",
+    "ruff>=0.8",
+]
+
+[tool.uv]
+package = false
+# Supply-chain cool-down: ignore releases younger than two weeks. Move forward on purpose.
+exclude-newer = "2026-11-16T00:00:00Z"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+"scripts/**" = ["S603", "S607"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["data", "scripts", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["pyarrow.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-markers"
