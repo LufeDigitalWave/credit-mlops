@@ -1,12 +1,16 @@
 """The model writes only when it can be verified; otherwise the template speaks."""
 
 import json
+import threading
+import urllib.request
 from collections.abc import Sequence
+from http.client import IncompleteRead
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any
 
 import pytest
 
-from explain.client import ModelRefused, OllamaClient, request_body
+from explain.client import ModelRefused, OllamaClient, http, ollama_url, request_body
 from explain.labels import Item
 from explain.service import explain
 from explain.template import sentence
@@ -99,14 +103,16 @@ def client(server: Server, digest: str = "abc") -> OllamaClient:
     return OllamaClient("http://127.0.0.1:11434", "some:model", digest, "system", send=server)
 
 
-def test_the_weights_are_checked_once_before_anything_is_generated() -> None:
+def test_the_weights_are_checked_before_every_generation() -> None:
     server = Server()
     model = client(server)
 
     assert model(ITEMS) == GOOD
-    model(ITEMS)
+    server.digest = "swapped meanwhile"
+    with pytest.raises(ModelRefused):
+        model(ITEMS)
 
-    assert server.calls == ["tags", "chat", "chat"]
+    assert server.calls == ["tags", "chat", "tags"]
 
 
 @pytest.mark.parametrize("server", [Server(digest="other"), Server()])
@@ -128,3 +134,61 @@ def test_a_cut_off_answer_is_not_an_answer() -> None:
             return reply
 
     assert explain(ITEMS, client(Truncated())).violations == ["unavailable"]
+
+
+@pytest.mark.parametrize("message", [None, "text", {"content": None}, {}])
+def test_a_malformed_reply_falls_back_to_the_template(message: Any) -> None:
+    class Odd(Server):
+        def __call__(self, url: str, body: dict[str, Any] | None) -> dict[str, Any]:
+            reply = super().__call__(url, body)
+            if body is not None:
+                reply["message"] = message
+            return reply
+
+    assert explain(ITEMS, client(Odd())).violations == ["unavailable"]
+
+
+def test_a_connection_cut_in_the_middle_falls_back_to_the_template() -> None:
+    def cut(items: Sequence[Item]) -> str:
+        raise IncompleteRead(b"half")
+
+    assert explain(ITEMS, cut).violations == ["unavailable"]
+
+
+@pytest.mark.parametrize(
+    ("configured", "expected"),
+    [(None, "http://127.0.0.1:11434"), ("12000", "http://127.0.0.1:12000")],
+)
+def test_the_client_follows_the_port_given_to_compose(
+    monkeypatch: pytest.MonkeyPatch, configured: str | None, expected: str
+) -> None:
+    monkeypatch.delenv("OLLAMA_PORT", raising=False)
+    if configured:
+        monkeypatch.setenv("OLLAMA_PORT", configured)
+
+    assert ollama_url() == expected
+
+
+class _Local(BaseHTTPRequestHandler):
+    def do_GET(self) -> None:
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b'{"models": []}')
+
+    def log_message(self, *arguments: Any) -> None:
+        pass
+
+
+def test_reasons_never_travel_through_a_proxy(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = HTTPServer(("127.0.0.1", 0), _Local)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    # A proxy that does not exist: any request sent to it fails.
+    for name in ("http_proxy", "HTTP_PROXY"):
+        monkeypatch.setenv(name, "http://127.0.0.1:9")
+    for name in ("no_proxy", "NO_PROXY"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(urllib.request, "_opener", None, raising=False)
+    try:
+        assert http(f"http://127.0.0.1:{server.server_port}/api/tags", None) == {"models": []}
+    finally:
+        server.shutdown()

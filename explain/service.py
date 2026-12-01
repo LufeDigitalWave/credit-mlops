@@ -2,6 +2,7 @@
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from http.client import HTTPException
 from typing import Literal
 
 from explain.client import NoAnswer
@@ -28,7 +29,7 @@ def explain(items: Sequence[Item], generate: Generate | None) -> Explanation:
     try:
         raw = generate(items)
     # Wrong weights (ModelRefused) are not caught: that must be seen, not papered over.
-    except (OSError, ValueError, KeyError, NoAnswer):
+    except (OSError, HTTPException, ValueError, KeyError, NoAnswer):
         return Explanation("template", fallback, ["unavailable"])
     broken = violations(raw, items)
     if broken:

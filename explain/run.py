@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from explain.client import OLLAMA_URL, OllamaClient
+from explain.client import OllamaClient, ollama_url
 from explain.labels import items_for
-from explain.reasons import contributions, strongest
+from explain.reasons import UnsupportedModel, contributions, strongest
 from explain.service import Generate, explain
 from serving.core import Decider
 
@@ -27,17 +27,27 @@ LOCK = HERE / "model.lock.json"
 SETTINGS = HERE / "settings.toml"
 
 
-def locked_client(url: str = OLLAMA_URL) -> OllamaClient:
+def locked_client() -> OllamaClient:
     lock = json.loads(LOCK.read_text(encoding="utf-8"))
-    return OllamaClient(url, lock["model"], lock["digest"], PROMPT.read_text(encoding="utf-8"))
+    prompt = PROMPT.read_text(encoding="utf-8")
+    return OllamaClient(ollama_url(), lock["model"], lock["digest"], prompt)
 
 
 def use_model(flag: bool | None, configured: bool) -> bool:
     return configured if flag is None else flag
 
 
-def _percent(value: float) -> str:
-    return f"{value * 100:.1f}%".replace(".", ",")
+def _percent(value: float, places: int = 1) -> str:
+    return f"{value * 100:.{places}f}%".replace(".", ",")
+
+
+def _apart(probability: float, cutoff: float) -> tuple[str, str]:
+    """Both percentages, with as many places as it takes to tell them apart."""
+    for places in range(1, 7):
+        shown = _percent(probability, places), _percent(cutoff, places)
+        if shown[0] != shown[1]:
+            break
+    return shown
 
 
 def report(decider: Decider, row: pd.DataFrame, generate: Generate | None) -> str:
@@ -48,18 +58,20 @@ def report(decider: Decider, row: pd.DataFrame, generate: Generate | None) -> st
     explanation = explain(items, generate)
     if explanation.source == "model":
         origin = "texto gerado pelo modelo de linguagem e conferido por regras"
+    elif explanation.violations == ["unavailable"]:
+        origin = "texto padrão (o modelo de linguagem não respondeu)"
     elif explanation.violations:
         refused = ", ".join(explanation.violations)
         origin = f"texto padrão (o texto gerado foi recusado: {refused})"
     else:
         origin = "texto padrão"
     decision = "aprovado" if decided["approved"] else "recusado"
+    probability, limit = _apart(float(decided["probability_of_default"]), decider.cutoff)
     return "\n".join(
         [
             f"Pedido {int(decided['loan_id'])}, modelo versão {decider.model.version}",
-            f"Decisão: {decision}. Probabilidade de inadimplência estimada: "
-            f"{_percent(float(decided['probability_of_default']))} "
-            f"(aprova até {_percent(decider.cutoff)}).",
+            f"Decisão: {decision}. Probabilidade de inadimplência estimada: {probability} "
+            f"(aprova até {limit}).",
             f"Motivos, {origin}:",
             *[f"- {text}" for text in explanation.sentences],
             "Os motivos mostram o que pesou no cálculo em relação à média do modelo. "
@@ -97,7 +109,11 @@ def main(arguments: list[str] | None = None) -> int:
     configured = bool(tomllib.loads(SETTINGS.read_text(encoding="utf-8"))["use_model"])
     generate = locked_client() if use_model(options.model, configured) else None
     for loan_id in options.loan_id:
-        print(report(decider, features[features["loan_id"] == loan_id], generate))
+        try:
+            print(report(decider, features[features["loan_id"] == loan_id], generate))
+        except UnsupportedModel as error:
+            # A rollback to the logistic regression ends here, on purpose (ADR-0016).
+            raise SystemExit(str(error)) from None
         print()
     return 0
 

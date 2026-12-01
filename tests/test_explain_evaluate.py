@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from explain.evaluate import GOLDEN, Case, evaluate, load_cases
+from explain.evaluate import GOLDEN, Case, evaluate, load_cases, rescore
 from explain.labels import FACTORS, Item
 from explain.template import sentence
 
@@ -56,9 +56,11 @@ def test_a_model_that_never_answers_scores_zero() -> None:
     def broken(items: Sequence[Item]) -> str:
         raise TimeoutError
 
-    report = evaluate([Case("one", [ITEM], never=[])], broken, repeat=0)
+    report = evaluate([Case("one", [ITEM], never=[])], broken, repeat=1)
 
     assert (report["pass_rate"], report["violations"]) == (0.0, {"unavailable": 1})
+    # Two failures are not two identical answers.
+    assert report["identical_on_repeat"] == "0/0"
 
 
 @pytest.mark.parametrize("split", ["dev", "test"])
@@ -85,3 +87,28 @@ def test_the_reserved_cases_cover_every_factor_in_both_directions() -> None:
 
     for factor in FACTORS.values():
         assert {(factor.label, "aumenta"), (factor.label, "reduz")} <= seen, factor.label
+
+
+def test_stored_answers_can_be_judged_again_without_asking_the_model() -> None:
+    cases = [Case("kept", [ITEM], never=[]), Case("lost", [OTHER], never=[])]
+    stored = {
+        "split": "test",
+        "model": "m",
+        "digest": "d",
+        "prompt_sha256": "p",
+        "cases_sha256": "c",
+        "answers": [
+            {
+                "case": "kept",
+                "violations": [],
+                "answer": reply("A pontuação FICO de 712 reduz o risco estimado."),
+            },
+            {"case": "lost", "violations": [], "answer": None},
+        ],
+    }
+
+    judged = rescore(stored, cases)
+
+    assert (judged["passed"], judged["pass_rate"], judged["meets_threshold"]) == (1, 0.5, False)
+    assert judged["violations"] == {"unavailable": 1}
+    assert len(judged["guard_sha256"]) == 64

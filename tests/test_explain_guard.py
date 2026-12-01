@@ -159,3 +159,23 @@ def test_the_recorded_development_answers_are_still_accepted() -> None:
 
     assert {case: broken for case, broken in refused.items() if broken} == {}
 
+
+@pytest.mark.parametrize(
+    ("value", "written"),
+    [
+        ("712", "-712"),
+        ("712", "<712"),
+        ("712", ">712"),
+        ("712", "712%"),
+        ("712", "$712"),
+        ("0,41", "0,41%"),
+        ("US$ 30.000", "-US$ 30.000"),
+        ("712", "712/100"),
+    ],
+)
+def test_a_symbol_that_changes_the_value_is_refused(value: str, written: str) -> None:
+    item = Item("m1", "pontuação FICO", value, "reduz")
+    text = f"A pontuação FICO de {written} reduz o risco estimado."
+    raw = json.dumps({"motivos": [{"id": "m1", "frase": text}]})
+
+    assert "extra" in violations(raw, [item])

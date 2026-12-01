@@ -1,6 +1,7 @@
 """The report a credit analyst reads: facts from the code, wording from either source."""
 
 import json
+import re
 
 import pandas as pd
 import pytest
@@ -49,3 +50,26 @@ def test_the_flag_overrides_the_recorded_setting(
     configured: bool, flag: bool | None, expected: bool
 ) -> None:
     assert use_model(flag, configured) is expected
+
+
+def test_a_probability_next_to_the_cutoff_is_shown_apart_from_it() -> None:
+    probability = float(decider_and_row(0.5)[0].model.score(decider_and_row(0.5)[1])[0])
+    decider, row = decider_and_row(probability - 1e-6)
+
+    line = next(x for x in report(decider, row, None).splitlines() if x.startswith("Decisão"))
+
+    shown, limit = re.findall(r"\d+,\d+%", line)
+    assert "recusado" in line
+    assert shown != limit
+
+
+def test_a_model_that_does_not_answer_is_not_called_a_refused_text() -> None:
+    decider, row = decider_and_row(0.5)
+
+    def broken(items: object) -> str:
+        raise OSError("down")
+
+    text = report(decider, row, broken)
+
+    assert "o modelo de linguagem não respondeu" in text
+    assert "recusado:" not in text

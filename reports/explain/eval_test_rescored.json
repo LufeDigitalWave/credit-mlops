@@ -1,0 +1,26 @@
+{
+  "split": "test",
+  "model": "qwen3.5:4b",
+  "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "prompt_sha256": "7f716ddc4d32dd2d0e8cba428c0dc78535b659f1f13a4ce6c3e2c241b769bae0",
+  "cases_sha256": "192586ed67b2044bc443ae460331455e07915f9e5949730207b1c2c9563411f9",
+  "guard_sha256": "42e1833b95b4e9b719c278b9118a773ea1441925f2b76a31bc295dee2b706bb6",
+  "min_pass_rate": 0.9,
+  "meets_threshold": true,
+  "cases": 30,
+  "passed": 28,
+  "pass_rate": 0.9333,
+  "violations": {
+    "extra": 1,
+    "value": 1
+  },
+  "refused_cases": {
+    "t05": [
+      "value"
+    ],
+    "t23": [
+      "extra"
+    ]
+  },
+  "escaped": []
+}

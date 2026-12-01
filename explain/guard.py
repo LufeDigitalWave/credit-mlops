@@ -46,10 +46,13 @@ LABELS = tuple(factor.label.casefold() for factor in FACTORS.values())
 # The only words allowed around the name, the value and the direction phrase. A
 # list of forbidden words cannot foresee every claim; this one leaves no room for one.
 FILLER = frozenset(
-    "a as o os um uma de do da dos das no na em com para por e é "
+    # Kept as running text: a list literal would be one word per line.
+    "a as o os um uma de do da dos das no na em com para por e é "  # noqa: SIM905
     "este esta esse essa neste nesta nesse nessa "
     "valor fator cálculo pedido caso modelo pelo pela estimado estimada".split()
 )
+
+SYMBOLS = re.compile(r"[%$<>/\\\-]")
 
 
 def _sentence_violations(text: str, item: Item) -> set[str]:
@@ -79,7 +82,8 @@ def _sentence_violations(text: str, item: Item) -> set[str]:
     around = rest
     for phrase in PHRASE.values():
         around = phrase.sub(" ", around)
-    if set(re.findall(r"[^\W\d_]+", around)) - FILLER:
+    # A sign, a unit or a comparison next to the value changes what it says.
+    if set(re.findall(r"[^\W\d_]+", around)) - FILLER or SYMBOLS.search(around):
         found.add("extra")
     return found
 

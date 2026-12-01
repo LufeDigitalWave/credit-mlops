@@ -1,15 +1,17 @@
 """Standard-library client for the local Ollama server, bound to the locked weights."""
 
 import json
+import os
 import urllib.request
 from collections.abc import Callable, Sequence
 from typing import Any
 
 from explain.labels import Item
 
-OLLAMA_URL = "http://127.0.0.1:11434"
 OPTIONS: dict[str, Any] = {"temperature": 0, "seed": 42, "num_ctx": 4096, "num_predict": 400}
 Send = Callable[[str, "dict[str, Any] | None"], "dict[str, Any]"]
+# Loopback only: a proxy from the environment would see the reasons and could answer.
+_DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
 class ModelRefused(RuntimeError):
@@ -20,12 +22,17 @@ class NoAnswer(RuntimeError):
     """The model did not finish an answer."""
 
 
+def ollama_url() -> str:
+    """This machine, on the port given to Compose."""
+    return f"http://127.0.0.1:{os.environ.get('OLLAMA_PORT', '11434')}"
+
+
 def http(url: str, body: dict[str, Any] | None) -> dict[str, Any]:
     data = None if body is None else json.dumps(body).encode()
     request = urllib.request.Request(  # noqa: S310 - local URL
         url, data=data, headers={"Content-Type": "application/json"}
     )
-    with urllib.request.urlopen(request, timeout=180) as response:  # noqa: S310
+    with _DIRECT.open(request, timeout=180) as response:
         result: dict[str, Any] = json.load(response)
     return result
 
@@ -80,7 +87,6 @@ class OllamaClient:
     def __init__(self, url: str, model: str, digest: str, system: str, send: Send = http) -> None:
         self.url, self.model, self.digest, self.system = url, model, digest, system
         self._send = send
-        self._verified = False
 
     def verify(self) -> None:
         listed = self._send(f"{self.url}/api/tags", None)["models"]
@@ -90,12 +96,15 @@ class OllamaClient:
                 f"{self.model} on the server is {found.get(self.model)}, "
                 f"the evaluated weights are {self.digest}"
             )
-        self._verified = True
 
     def __call__(self, items: Sequence[Item]) -> str:
-        if not self._verified:
-            self.verify()
+        # Every time: the server has no authentication and its models can change.
+        self.verify()
         reply = self._send(f"{self.url}/api/chat", request_body(self.model, self.system, items))
         if reply.get("done_reason") != "stop":
             raise NoAnswer(f"answer ended with {reply.get('done_reason')}")
-        return str(reply["message"]["content"])
+        message = reply.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, str):
+            raise NoAnswer("reply without text")
+        return content

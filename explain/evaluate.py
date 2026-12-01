@@ -2,6 +2,7 @@
 
     uv run python -m explain.evaluate --split dev      # while writing the prompt
     uv run python -m explain.evaluate --split test     # once, with the frozen prompt
+    uv run python -m explain.evaluate --split test --rescore   # same answers, current guard
 
 Needs `docker compose --profile llm up -d --wait ollama` and the locked weights.
 """
@@ -21,13 +22,16 @@ import numpy as np
 import pandas as pd
 
 from data.evidence import refuse_overwrite, reports_root
+from explain.guard import parse, violations
 from explain.labels import FACTORS, Item
 from explain.run import PROMPT, locked_client
 from explain.service import Generate, explain
 from explain.template import sentence
 from features.store import APPLICATION_VIEW
 
-GOLDEN = Path(__file__).resolve().parent / "golden"
+HERE = Path(__file__).resolve().parent
+GOLDEN = HERE / "golden"
+GUARD = HERE / "guard.py"
 # ADR-0016, fixed before the reserved cases were ever sent to the model.
 MIN_PASS_RATE = 0.90
 
@@ -77,10 +81,11 @@ def evaluate(cases: Sequence[Case], generate: Generate, repeat: int) -> dict[str
             if any(fragment.casefold() in joined for fragment in case.never):
                 escaped.append(case.id)
         answers.append({"case": case.id, "violations": result.violations, "answer": result.raw})
-    again = [
-        explain(case.items, generate).raw == answer["answer"]
+    pairs = [
+        (answer["answer"], explain(case.items, generate).raw)
         for case, answer in zip(cases[:repeat], answers, strict=False)
     ]
+    again = [first == second for first, second in pairs if first is not None and second is not None]
     p50, p95 = np.percentile(seconds, [50, 95])
     return {
         "cases": len(cases),
@@ -103,13 +108,59 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_text(encoding="utf-8").encode()).hexdigest()
 
 
+def rescore(stored: dict[str, Any], cases: Sequence[Case]) -> dict[str, Any]:
+    """Judge recorded answers with the guard as it is now; the model is not asked."""
+    broken: Counter[str] = Counter()
+    refused: dict[str, list[str]] = {}
+    escaped: list[str] = []
+    by_case = {answer["case"]: answer["answer"] for answer in stored["answers"]}
+    for case in cases:
+        raw = by_case[case.id]
+        found = ["unavailable"] if raw is None else violations(raw, case.items)
+        if found:
+            broken.update(found)
+            refused[case.id] = found
+            continue
+        joined = " ".join(text for _, text in parse(raw) or []).casefold()
+        if any(fragment.casefold() in joined for fragment in case.never):
+            escaped.append(case.id)
+    passed = len(cases) - len(refused)
+    rate = round(passed / len(cases), 4)
+    kept = ("split", "model", "digest", "prompt_sha256", "cases_sha256")
+    return {
+        **{key: stored[key] for key in kept},
+        "guard_sha256": _sha256(GUARD),
+        "min_pass_rate": MIN_PASS_RATE,
+        "meets_threshold": rate >= MIN_PASS_RATE and not escaped,
+        "cases": len(cases),
+        "passed": passed,
+        "pass_rate": rate,
+        "violations": dict(sorted(broken.items())),
+        "refused_cases": refused,
+        "escaped": escaped,
+    }
+
+
+def _write(target: Path, report: dict[str, Any]) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+    target.write_text(text, encoding="utf-8", newline="\n")
+    print(json.dumps({k: v for k, v in report.items() if k != "answers"}, indent=2))
+
+
 def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=["dev", "test"], required=True)
+    parser.add_argument("--rescore", action="store_true", help="judge the recorded answers")
     options = parser.parse_args(arguments)
 
     path = GOLDEN / f"{options.split}.json"
     target = reports_root() / "explain" / f"eval_{options.split}.json"
+    if options.rescore:
+        stored = json.loads(target.read_text(encoding="utf-8"))
+        judged = rescore(stored, load_cases(path))
+        _write(target.with_name(f"eval_{options.split}_rescored.json"), judged)
+        return 0
     if options.split == "test":
         refuse_overwrite(target, "the reserved cases are run once per prompt")
     client = locked_client()
@@ -122,14 +173,12 @@ def main(arguments: list[str] | None = None) -> int:
         "digest": client.digest,
         "prompt_sha256": _sha256(PROMPT),
         "cases_sha256": _sha256(path),
+        "guard_sha256": _sha256(GUARD),
         "min_pass_rate": MIN_PASS_RATE,
         "meets_threshold": measured["pass_rate"] >= MIN_PASS_RATE and not measured["escaped"],
         **measured,
     }
-    target.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
-    target.write_text(text, encoding="utf-8", newline="\n")
-    print(json.dumps({k: v for k, v in report.items() if k != "answers"}, indent=2))
+    _write(target, report)
     return 0
 
 
