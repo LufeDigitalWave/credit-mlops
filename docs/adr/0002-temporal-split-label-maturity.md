@@ -1,0 +1,35 @@
+# ADR-0002: split temporal com safras maduras
+
+- **Status:** aceita (safras maduras decididas pelo Luiz; datas propostas nesta fase, ainda sem revisão dele)
+- **Data:** 2026-11-30
+- **Decisor:** Luiz
+
+## Contexto
+O resultado de um empréstimo de 36 meses só é conhecido anos depois. Usar o rótulo antes disso é vazamento temporal. O arquivo vai até dezembro de 2018, com pagamentos até março de 2019.
+
+## Decisão
+- Só empréstimos de 36 meses dentro da política de crédito.
+- Rótulo da safra disponível em `issue_d + 36 + 5 meses`. Os 5 meses aproximam o prazo até a baixa por inadimplência.
+- D0 (início da produção simulada) em 2016-01. Treino até 2011-12, validação de 2012-01 a 2012-08, `gap` de 2012-09 a 2015-12, produção de 2016 a 2018.
+
+Medido com `uv run python -m data.prepare` (`reports/data/split_counts.json`):
+
+| Período | Linhas | Com rótulo | Taxa de maus | Meses |
+|---|---|---|---|---|
+| train | 29.096 | 29.096 | 11,09% | 2007-06 a 2011-12 |
+| validation | 23.209 | 23.209 | 14,11% | 2012-01 a 2012-08 |
+| gap | 566.426 | 510.796 | 13,90% | 2012-09 a 2015-12 |
+| production | 988.585 | 0 | não há | 2016-01 a 2018-12 |
+
+## Alternativas consideradas
+- D0 em 2015-01: permitiria avaliar parte da produção a posteriori, mas o treino cairia para perto de 20 mil linhas.
+- Alvo em 12 meses e ignorar o atraso: descartados pelo Luiz na Fase 0.
+- Maturidade por empréstimo (usando a data do último pagamento para escolher quem entra): selecionaria pela própria informação futura.
+
+## Consequências
+- O primeiro modelo nasce com dados de pelo menos 3 anos e 5 meses antes da produção. É o custo real de safras maduras.
+- A produção simulada não tem rótulo: serve para drift de features e de score.
+- O retreino usa o `gap` conforme as safras amadurecem na data simulada; o mesmo `gap` permite um backtest a posteriori, identificado como tal.
+- A validação (14,1% de maus) já difere do treino (11,1%): há mudança real antes de qualquer drift injetado.
+- Safras de 2015-11 e 2015-12 não amadureceram até o snapshot e ficam sem rótulo.
+- Mudar datas: editar `data/split.toml`; o preparo recusa combinação com rótulo indisponível.
