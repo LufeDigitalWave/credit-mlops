@@ -21,7 +21,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from data.evidence import refuse_overwrite, reports_root
+from data.evidence import REPOSITORY, refuse_overwrite, reports_root
 from explain.guard import parse, violations
 from explain.labels import FACTORS, Item
 from explain.run import PROMPT, locked_client
@@ -32,6 +32,8 @@ from features.store import APPLICATION_VIEW
 HERE = Path(__file__).resolve().parent
 GOLDEN = HERE / "golden"
 GUARD = HERE / "guard.py"
+# The reports the documents cite.
+COMMITTED = REPOSITORY / "reports" / "explain"
 # ADR-0016, fixed before the reserved cases were ever sent to the model.
 MIN_PASS_RATE = 0.90
 
@@ -158,11 +160,14 @@ def main(arguments: list[str] | None = None) -> int:
     target = reports_root() / "explain" / f"eval_{options.split}.json"
     if options.rescore:
         stored = json.loads(target.read_text(encoding="utf-8"))
-        judged = rescore(stored, load_cases(path))
-        _write(target.with_name(f"eval_{options.split}_rescored.json"), judged)
+        again = target.with_name(f"eval_{options.split}_rescored.json")
+        if again.parent == COMMITTED:
+            refuse_overwrite(again, "these answers were already judged again")
+        _write(again, rescore(stored, load_cases(path)))
         return 0
-    if options.split == "test":
-        refuse_overwrite(target, "the reserved cases are run once per prompt")
+    # Reserved cases are run once per prompt; committed evidence is never replaced.
+    if options.split == "test" or target.parent == COMMITTED:
+        refuse_overwrite(target, "this split was already measured")
     client = locked_client()
     # Loading the weights is not part of the latency of one explanation.
     client(load_cases(GOLDEN / "dev.json")[0].items)

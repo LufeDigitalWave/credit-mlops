@@ -4,8 +4,7 @@ import json
 
 import pytest
 
-from data.evidence import reports_root
-from explain.evaluate import GOLDEN, load_cases
+from explain.evaluate import COMMITTED, GOLDEN, load_cases
 from explain.guard import violations
 from explain.labels import FACTORS, Item
 from explain.template import sentence
@@ -149,7 +148,7 @@ def test_a_value_inside_another_word_does_not_count() -> None:
 
 
 def test_the_recorded_development_answers_are_still_accepted() -> None:
-    recorded = json.loads((reports_root() / "explain" / "eval_dev.json").read_text("utf-8"))
+    recorded = json.loads((COMMITTED / "eval_dev.json").read_text("utf-8"))
     cases = {case.id: case.items for case in load_cases(GOLDEN / "dev.json")}
 
     refused = {

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from explain.client import OllamaClient, ollama_url
+from explain.client import ModelRefused, OllamaClient, ollama_url
 from explain.labels import items_for
 from explain.reasons import UnsupportedModel, contributions, strongest
 from explain.service import Generate, explain
@@ -80,6 +80,18 @@ def report(decider: Decider, row: pd.DataFrame, generate: Generate | None) -> st
     )
 
 
+def print_reports(
+    decider: Decider, features: pd.DataFrame, loan_ids: list[int], generate: Generate | None
+) -> None:
+    for loan_id in loan_ids:
+        try:
+            print(report(decider, features[features["loan_id"] == loan_id], generate))
+        # A rollback to the logistic regression, or other weights on the server (ADR-0016).
+        except (UnsupportedModel, ModelRefused) as error:
+            raise SystemExit(str(error)) from None
+        print()
+
+
 def main(arguments: list[str] | None = None) -> int:
     # Imported here: they open the registry and the feature store.
     from data.prepare import PROCESSED
@@ -108,13 +120,7 @@ def main(arguments: list[str] | None = None) -> int:
 
     configured = bool(tomllib.loads(SETTINGS.read_text(encoding="utf-8"))["use_model"])
     generate = locked_client() if use_model(options.model, configured) else None
-    for loan_id in options.loan_id:
-        try:
-            print(report(decider, features[features["loan_id"] == loan_id], generate))
-        except UnsupportedModel as error:
-            # A rollback to the logistic regression ends here, on purpose (ADR-0016).
-            raise SystemExit(str(error)) from None
-        print()
+    print_reports(decider, features, options.loan_id, generate)
     return 0
 
 

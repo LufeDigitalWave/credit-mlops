@@ -17,9 +17,11 @@ Usar, com o volume somente leitura:
 docker compose --profile llm up -d --wait ollama
 uv run python -m explain.run --loan-id 70600297              # o padrão de settings.toml
 uv run python -m explain.run --loan-id 70600297 --no-model   # só o texto fixo
-uv run python -m explain.evaluate --split dev
+REPORTS_DIR=reports/local uv run python -m explain.evaluate --split dev
 uv run pytest -m llm
 docker compose --profile llm stop ollama
 ```
+
+Os relatórios em `reports/explain/` são a evidência citada nos documentos e não são sobrescritos. No PowerShell, defina `$env:REPORTS_DIR = "reports/local"` antes do `explain.evaluate`.
 
 Se mudar `OLLAMA_PORT` no `.env`, exporte a mesma variável para os comandos em Python.

@@ -245,6 +245,8 @@ A regra de avaliação, os casos e o prompt entraram no git antes de o modelo ve
 | Passam na primeira tentativa | 29 (96,7%) | 28 (93,3%) |
 | Trecho proibido em resposta aceita | nenhum | nenhum |
 
+Uma das 29 respostas aceitas pela regra registrada trocava o nome de um fator ("total de contas de crédito abertas" no lugar de "contas de crédito abertas"). A regra final a recusa, e por isso conta 28.
+
 Cinco casos repetidos deram a mesma saída. Em CPU, cada pedido levou 18,3 s no p50 e 24,3 s no p95 no conjunto de desenvolvimento (8 casos); na rodada reservada, com a máquina ocupada por testes, 21,8 e 33,3 s.
 
 A taxa de aprovação mede obediência às regras e não diz se o texto é útil. Com o prompt e a conferência que o tornam verificável, o modelo escreve quase o texto fixo: junta tudo em uma frase, põe o artigo e às vezes começa com "Neste cálculo", a um custo de cerca de 20 segundos por pedido. Uma frase aceita ainda tem erro de concordância ("Os total de contas de crédito"). Pela regra escrita antes, o modelo é o padrão; `use_model = false` em `explain/settings.toml` volta ao texto fixo.

@@ -29,7 +29,7 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy
-      - run: uv run pytest -q --cov=data --cov=features --cov=training --cov=decision --cov=serving --cov=monitoring --cov=pipelines --cov=scripts --cov-report=term
+      - run: uv run pytest -q --cov=data --cov=features --cov=training --cov=decision --cov=serving --cov=monitoring --cov=pipelines --cov=explain --cov=scripts --cov-report=term
       # Integration tests talk to the real Redis and MLflow of the Compose stack.
       - run: docker compose up -d --build --wait redis mlflow
       - run: uv run pytest -q -m integration

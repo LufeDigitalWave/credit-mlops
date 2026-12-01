@@ -7,7 +7,8 @@ import pandas as pd
 import pytest
 
 from decision.profit import Economics
-from explain.run import report, use_model
+from explain.client import ModelRefused
+from explain.run import print_reports, report, use_model
 from serving.core import Decider
 from tests.test_explain_reasons import trained
 from training.model import fit_lightgbm
@@ -73,3 +74,13 @@ def test_a_model_that_does_not_answer_is_not_called_a_refused_text() -> None:
 
     assert "o modelo de linguagem não respondeu" in text
     assert "recusado:" not in text
+
+
+def test_weights_that_were_not_evaluated_end_with_the_reason() -> None:
+    decider, row = decider_and_row(0.5)
+
+    def swapped(items: object) -> str:
+        raise ModelRefused("the server holds other weights")
+
+    with pytest.raises(SystemExit, match="other weights"):
+        print_reports(decider, row, [42], swapped)

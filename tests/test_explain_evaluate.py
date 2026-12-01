@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from explain.evaluate import GOLDEN, Case, evaluate, load_cases, rescore
+from explain.evaluate import COMMITTED, GOLDEN, Case, evaluate, load_cases, main, rescore
 from explain.labels import FACTORS, Item
 from explain.template import sentence
 
@@ -112,3 +112,32 @@ def test_stored_answers_can_be_judged_again_without_asking_the_model() -> None:
     assert (judged["passed"], judged["pass_rate"], judged["meets_threshold"]) == (1, 0.5, False)
     assert judged["violations"] == {"unavailable": 1}
     assert len(judged["guard_sha256"]) == 64
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [["--split", "dev"], ["--split", "test"], ["--split", "test", "--rescore"]],
+)
+def test_committed_evidence_is_never_quietly_replaced(
+    monkeypatch: pytest.MonkeyPatch, arguments: list[str]
+) -> None:
+    monkeypatch.delenv("REPORTS_DIR", raising=False)
+
+    def unreachable() -> None:
+        raise AssertionError("the model was asked")
+
+    monkeypatch.setattr("explain.evaluate.locked_client", unreachable)
+    monkeypatch.setattr("explain.evaluate._write", lambda *a: pytest.fail("written"))
+
+    with pytest.raises(SystemExit, match="already records"):
+        main(arguments)
+
+
+def test_the_published_scores_still_follow_from_the_recorded_answers() -> None:
+    stored = json.loads((COMMITTED / "eval_test.json").read_text(encoding="utf-8"))
+
+    judged = rescore(stored, load_cases(GOLDEN / "test.json"))
+
+    assert (stored["passed"], judged["passed"]) == (29, 28)
+    assert judged["refused_cases"] == {"t05": ["value"], "t23": ["extra"]}
+    assert judged["escaped"] == []
