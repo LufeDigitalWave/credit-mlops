@@ -35,9 +35,13 @@ monitoring = [
     "evidently==0.7.23",
 ]
 
+pipelines = [
+    "prefect==3.8.8",
+]
+
 [tool.uv]
 package = false
-default-groups = ["dev", "monitoring"]
+default-groups = ["dev", "monitoring", "pipelines"]
 # Supply-chain cool-down: ignore releases younger than two weeks. Move forward on purpose.
 exclude-newer = "2026-11-16T00:00:00Z"
 
@@ -55,7 +59,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["data", "features", "training", "decision", "serving", "monitoring", "scripts", "tests"]
+files = ["data", "features", "training", "decision", "serving", "monitoring", "pipelines", "scripts", "tests"]
 
 [[tool.mypy.overrides]]
 module = ["pyarrow.*", "feast.*", "psutil", "sklearn.*", "lightgbm.*", "skops.*", "matplotlib.*", "mlflow.*", "scipy.*", "evidently.*"]
