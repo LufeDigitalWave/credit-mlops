@@ -21,6 +21,7 @@ STEPS: list[tuple[str, list[str]]] = [
             "--cov=serving",
             "--cov=monitoring",
             "--cov=pipelines",
+            "--cov=explain",
             "--cov=scripts",
             "--cov-report=term",
         ],

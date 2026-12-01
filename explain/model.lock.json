@@ -1,0 +1,7 @@
+{
+  "model": "qwen3.5:4b",
+  "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "bytes": 3324173934,
+  "quantization": "Q4_K_M",
+  "license": "Apache-2.0"
+}

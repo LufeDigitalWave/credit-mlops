@@ -21,6 +21,28 @@ def test_prefect_shares_no_network_with_any_other_service(other: str) -> None:
     assert not networks("prefect") & networks(other)
 
 
+@pytest.mark.parametrize("other", sorted(set(SERVICES) - {"ollama"}))
+def test_the_language_model_shares_no_network_with_any_other_service(other: str) -> None:
+    assert not networks("ollama") & networks(other)
+
+
+def test_the_language_model_only_runs_when_asked_and_stays_local() -> None:
+    ollama = SERVICES["ollama"]
+
+    # ADR-0006: the pipeline works without it, so a plain `up` must not start it.
+    assert ollama["profiles"] == ["llm"]
+    assert "@sha256:" in ollama["image"]
+    assert ollama["environment"]["OLLAMA_NO_CLOUD"] == "1"
+    assert ollama["cap_drop"] == ["ALL"]
+    assert ollama["mem_limit"]
+
+
+def test_the_weights_cannot_be_changed_while_the_model_serves() -> None:
+    # A rebound web page can call every route of this API; a read-only volume
+    # leaves it nothing to delete, replace or fill.
+    assert SERVICES["ollama"]["volumes"] == ["ollama-models:/root/.ollama:${OLLAMA_VOLUME:-ro}"]
+
+
 @pytest.mark.parametrize("viewer", ["prometheus", "grafana"])
 @pytest.mark.parametrize("target", ["postgres", "redis", "mlflow"])
 def test_dashboards_cannot_reach_the_registry_or_the_store(viewer: str, target: str) -> None:

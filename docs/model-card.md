@@ -70,6 +70,10 @@ Corte 0,257 (campeão) e 0,273 (desafiante), gravados nas versões. Na seleção
 
 A versão 7 (LightGBM, treinada em 2017-11 com safras até 2014-02) é a `champion` desde o cenário T2. No portão: AUC 0,6551 contra 0,6254 da versão 2. A posteriori, em 317.841 empréstimos: AUC 0,6592, erro de calibração 0,0199, corte 0,31. Features: confirmado e assumido, escolhidas pelo mesmo protocolo. Relatórios em `reports/pipelines/t2-2017-11/`.
 
+## Motivos de uma decisão
+
+`explain.run` mostra, para o LightGBM, as features que mais aumentaram e mais reduziram o risco em relação à média do modelo (`pred_contrib`). Não são causas, e um sentido pode contrariar a intuição porque o modelo combina variáveis. A regressão logística não é explicada ([ADR-0016](adr/0016-explanation-rule.md)).
+
 ## Mudança de população
 
 Um classificador separa a fatia de seleção das anteriores com AUC 0,785 usando só as features escolhidas (puxado por `dti` e FICO): a população já mudava antes de D0. Com todos os grupos, a separação chega a 1,000, porque os agregados mensais funcionam como relógio. Nenhum deles está no modelo.

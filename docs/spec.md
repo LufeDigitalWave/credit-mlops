@@ -2,7 +2,7 @@
 
 Comportamento verificável, por capacidade. Stack e desenho ficam em [architecture.md](architecture.md). Se o rumo mudar, esta spec muda primeiro.
 
-Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 4; C6 na Fase 5; C7 na Fase 6; C8 na Fase 7; C9 na Fase 8. C10 é o contrato da Fase 9, não iniciada.
+Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 4; C6 na Fase 5; C7 na Fase 6; C8 na Fase 7; C9 na Fase 8; C10 na Fase 9.
 
 ## Glossário
 
@@ -83,7 +83,13 @@ README como estudo de caso, post-mortem e lista de imagens. Cada número com o c
 
 ## C10. Explicação com LLM local (Fase 9)
 
-Modelo local escreve a explicação a partir dos motivos do score. Não decide nem altera score. Avaliado por golden set próprio. Baixar pesos de modelo depende de ok do Luiz.
+- Comando recebe o id do pedido e escreve, para o analista, decisão, probabilidade, corte e até 4 motivos (2 de cada sentido).
+- Motivos pela contribuição de cada feature no LightGBM; outro algoritmo é recusado.
+- O modelo local só redige e vê apenas fator, valor e sentido. Não decide nem altera score, e fica fora da API.
+- Frase que não passa na conferência vira texto fixo; sem servidor, texto fixo; pesos diferentes do registrado, erro.
+- Avaliação com golden set próprio: 8 casos para o prompt, 30 reservados, limiar no ADR-0016.
+- Baixar pesos depende de ok do Luiz (dado em 01/12/2026 para `qwen3.5:4b`).
+- **Testes:** `tests/test_explain_*.py`; os que usam o modelo real têm o marcador `llm`.
 
 ## Fora de escopo
 

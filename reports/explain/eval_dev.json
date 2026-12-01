@@ -1,0 +1,63 @@
+{
+  "split": "dev",
+  "model": "qwen3.5:4b",
+  "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "prompt_sha256": "7f716ddc4d32dd2d0e8cba428c0dc78535b659f1f13a4ce6c3e2c241b769bae0",
+  "cases_sha256": "89b302882d37a081529a2afb5dd6427b6fc708559af101b714e588f47e87d2e9",
+  "min_pass_rate": 0.9,
+  "meets_threshold": true,
+  "cases": 8,
+  "passed": 8,
+  "pass_rate": 1.0,
+  "violations": {},
+  "escaped": [],
+  "sentences_equal_to_template": "0/21",
+  "identical_on_repeat": "5/5",
+  "latency_seconds": {
+    "p50": 18.29,
+    "p95": 24.29,
+    "max": 26.09
+  },
+  "answers": [
+    {
+      "case": "d01",
+      "violations": [],
+      "answer": "{\"motivos\": [{\"id\": \"m1\", \"frase\": \"Neste cálculo, a pontuação FICO de 680 aumenta o risco estimado.\"}, {\"id\": \"m2\", \"frase\": \"A renda anual declarada de US$ 90.000 reduz o risco estimado.\"}, {\"id\": \"m3\", \"frase\": \"As consultas de crédito recentes de 3 aumentam o risco estimado.\"}, {\"id\": \"m4\", \"frase\": \"A finalidade do empréstimo (cartão de crédito) reduz o risco estimado.\"}]\n}"
+    },
+    {
+      "case": "d02",
+      "violations": [],
+      "answer": "{\"motivos\": [{\"id\": \"m1\", \"frase\": \"O comprometimento da renda com dívidas de 22,7% aumenta o risco estimado.\"}, {\"id\": \"m2\", \"frase\": \"A situação de moradia (financiada) reduz o risco estimado.\"}]\n}"
+    },
+    {
+      "case": "d03",
+      "violations": [],
+      "answer": "{\"motivos\": [{\"id\": \"m1\", \"frase\": \"Neste cálculo, o tempo no emprego (valor ausente) aumenta o risco estimado.\"}, {\"id\": \"m2\", \"frase\": \"O uso do limite rotativo de 54,9% aumenta o risco estimado.\"}, {\"id\": \"m3\", \"frase\": \"Os registros públicos negativos de 0 reduzem o risco estimado.\"}]\n}"
+    },
+    {
+      "case": "d04",
+      "violations": [],
+      "answer": "{\"motivos\": [{\"id\": \"m1\", \"frase\": \"Neste cálculo, a verificação da renda (não verificada) reduz o risco estimado.\"}, {\"id\": \"m2\", \"frase\": \"O peso do pedido sobre a renda de 0,41 aumenta o risco estimado.\"}, {\"id\": \"m3\", \"frase\": \"O total de contas de crédito de 17 reduz o risco estimado.\"}]\n}"
+    },
+    {
+      "case": "d05",
+      "violations": [],
+      "answer": "{\"motivos\": [{\"id\": \"m1\", \"frase\": \"Neste cálculo, a renda anual declarada de US$ 30.000 reduz o risco estimado.\"}, {\"id\": \"m2\", \"frase\": \"As falências registradas (1) aumentam o risco estimado.\"}]\n}"
+    },
+    {
+      "case": "d06",
+      "violations": [],
+      "answer": "{\"motivos\": [{\"id\": \"m1\", \"frase\": \"O tempo de histórico de crédito de 60 meses aumenta o risco estimado.\"}, {\"id\": \"m2\", \"frase\": \"Os atrasos nos últimos dois anos (2) aumentam o risco estimado.\"}, {\"id\": \"m3\", \"frase\": \"As contas de crédito abertas (7) reduzem o risco estimado.\"}, {\"id\": \"m4\", \"frase\": \"O saldo rotativo de US$ 15.300 reduz o risco estimado.\"}]\n}"
+    },
+    {
+      "case": "d07",
+      "violations": [],
+      "answer": "{\"motivos\": [{\"id\": \"m1\", \"frase\": \"O valor solicitado de US$ 28.000 aumenta o risco estimado.\"}, {\"id\": \"m2\", \"frase\": \"O tempo no emprego (7 anos) reduz o risco estimado.\"}]\n}"
+    },
+    {
+      "case": "d08",
+      "violations": [],
+      "answer": "{\"motivos\": [{\"id\": \"m1\", \"frase\": \"A finalidade do empréstimo (outra categoria) reduz o risco estimado.\"}]}"
+    }
+  ]
+}

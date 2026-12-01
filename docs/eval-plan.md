@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | Sintético | linhas feitas à mão com o resultado calculado por uma pessoa: split e maturidade, vazamento, lucro | inteiro no git, dentro dos testes | todo `pytest` | split e features prontos (`tests/test_prepare.py`, `tests/world.py`) |
 | Real congelado | 500 pedidos da fatia de seleção e 500 de safras maduras do `gap`, seed 42 | `reports/golden/manifest.json`; as linhas ficam fora do git | regressão de score por versão no lote e portão de promoção; nunca em ajuste ou escolha | pronto (`training.golden`) |
-| LLM | motivos de score com as afirmações que a explicação pode e não pode fazer | inteiro no git | Fase 9 | Sprint 9 |
+| LLM | motivos de score escritos à mão, com os trechos que a explicação não pode conter: 8 de desenvolvimento e 30 reservados | `explain/golden/` | `explain.evaluate` | pronto |
 
 O conjunto real congelado nunca entra no treino. Se a fonte mudar, o hash falha antes de qualquer métrica.
 
@@ -23,6 +23,7 @@ O conjunto real congelado nunca entra no treino. Se a fonte mudar, o hash falha 
 | Responde rápido? | p50 e p95 | registrar, sem meta inventada | 1 por vez: 24,7 e 44,5 ms |
 | Drift é detectado? | alerta com e sem injeção | sem falso alerta na janela da referência; alerta com injeção | controle 0,002 sem alerta; injetado 1,061 com as 3 colunas alteradas |
 | Vale trocar de modelo? | ganho do candidato no mesmo conjunto | `pipelines/gate.toml`: 0,005, além do ruído, calibração até +0,01 | T1: -0,0011 (recusado); T2: 0,0297 (promovido) |
+| O texto gerado respeita os motivos? | casos reservados que passam na conferência e trechos proibidos aceitos | ADR-0016: pelo menos 90% e nenhum | 29 de 30 e nenhum; com a conferência final, 28 de 30 |
 
 Limiares numéricos são fixados na sprint correspondente, antes de olhar o resultado do candidato.
 
