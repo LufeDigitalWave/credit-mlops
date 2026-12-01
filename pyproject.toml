@@ -55,10 +55,10 @@ select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["data", "features", "training", "decision", "serving", "scripts", "tests"]
+files = ["data", "features", "training", "decision", "serving", "monitoring", "scripts", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["pyarrow.*", "feast.*", "psutil", "sklearn.*", "lightgbm.*", "skops.*", "matplotlib.*", "mlflow.*", "scipy.*"]
+module = ["pyarrow.*", "feast.*", "psutil", "sklearn.*", "lightgbm.*", "skops.*", "matplotlib.*", "mlflow.*", "scipy.*", "evidently.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
