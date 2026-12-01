@@ -18,7 +18,7 @@ COPY --from=uv /uv /usr/local/bin/uv
 WORKDIR /app
 # Same lockfile as development and CI.
 COPY pyproject.toml uv.lock .python-version ./
-RUN uv sync --frozen --no-dev --no-install-project --no-cache
+RUN uv sync --frozen --no-default-groups --no-install-project --no-cache
 
 COPY data ./data
 COPY features ./features
