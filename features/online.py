@@ -1,6 +1,7 @@
 """Online reads: one lookup that tells "not found" apart from "found with a null"."""
 
 from collections.abc import Sequence
+from functools import lru_cache
 from typing import Any
 
 import pandas as pd
@@ -16,7 +17,9 @@ PRESENCE_COLUMN = f"{APPLICATION_VIEW}__loan_amnt"
 _APPLICATION = (*APPLICATION_NUMERIC, *DERIVED, *APPLICATION_CATEGORICAL)
 
 
+@lru_cache(maxsize=4)
 def _client(address: str) -> redis.Redis:
+    # One pooled client per address: a new connection per request cost about 11 ms.
     host, port = address.rsplit(":", 1)
     return redis.Redis(host=host, port=int(port), socket_timeout=2, socket_connect_timeout=2)
 
