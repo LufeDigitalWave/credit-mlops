@@ -19,7 +19,7 @@ import pandas as pd
 
 from data.download import LOCK
 from data.prepare import ROOT
-from training.data import Tables, frame_sha256, git_state, load_training_frame, read_tables
+from training.data import Tables, frame_sha256, git_state, read_tables, training_window
 from training.features import columns_for
 from training.metrics import bootstrap_auc_gain, summary
 from training.model import (
@@ -75,7 +75,7 @@ def reliability_plot(labels: np.ndarray, curves: dict[str, np.ndarray], path: Pa
 
 
 def train_candidate(
-    name: str, frame: pd.DataFrame, slices: Slices, columns: list[str]
+    name: str, frame: pd.DataFrame, slices: Slices, columns: list[str], reports: Path
 ) -> dict[str, Any]:
     labels = frame["is_bad"]
     fit, parameters = CANDIDATES[name]
@@ -100,7 +100,7 @@ def train_candidate(
     params = dict(parameters)
     if name == "lightgbm":
         params["n_estimators"] = model.named_steps["model"].n_estimators
-    plot = REPORTS / f"reliability_{name}.png"
+    plot = reports / f"reliability_{name}.png"
     reliability_plot(truth, {"raw": raw, method: scores[method]}, plot)
     return {
         "model": calibrated[method],
@@ -113,17 +113,32 @@ def train_candidate(
     }
 
 
-def run(as_of_text: str, tables: Tables | None = None, resamples: int = 1000) -> dict[str, Any]:
+def run(
+    as_of_text: str,
+    tables: Tables | None = None,
+    resamples: int = 1000,
+    gate_months: int = 0,
+    reports: Path = REPORTS,
+    model_name: str = MODEL_NAME,
+    experiment: str = EXPERIMENT,
+    sample_fraction: float = 1.0,
+) -> dict[str, Any]:
+    """`sample_fraction` below 1 makes a deliberately weak model for simulated scenarios."""
     as_of = pd.Timestamp(f"{as_of_text}-01")
     tables = tables or read_tables()
-    frame = load_training_frame(tables, as_of)
+    frame, _ = training_window(tables, as_of, gate_months)
+    if sample_fraction < 1:
+        sampled = frame.sample(frac=sample_fraction, random_state=SEED)
+        frame = sampled.sort_values("loan_id", ignore_index=True)
     slices = make_slices(frame["issue_d"])
     labels = frame["is_bad"]
-    REPORTS.mkdir(parents=True, exist_ok=True)
+    reports.mkdir(parents=True, exist_ok=True)
 
     chosen, gains = select_groups(frame, labels, slices, resamples)
     columns = columns_for(chosen)
-    candidates = {name: train_candidate(name, frame, slices, columns) for name in CANDIDATES}
+    candidates = {
+        name: train_candidate(name, frame, slices, columns, reports) for name in CANDIDATES
+    }
     truth = labels[slices.selection].to_numpy("int64")
     # Discrimination is compared before calibration, which would add ties.
     versus = bootstrap_auc_gain(
@@ -154,6 +169,8 @@ def run(as_of_text: str, tables: Tables | None = None, resamples: int = 1000) ->
     names = ("fit", "early_stop", "calibration", "selection")
     report: dict[str, Any] = {
         "as_of": as_of_text,
+        "gate_months": gate_months,
+        "sample_fraction": sample_fraction,
         "seed": SEED,
         "source_sha256": json.loads(LOCK.read_text(encoding="utf-8"))["sha256"],
         "frame_sha256": frame_sha256(frame),
@@ -179,8 +196,8 @@ def run(as_of_text: str, tables: Tables | None = None, resamples: int = 1000) ->
         },
         "adversarial_validation": adversarial,
     }
-    register(report, candidates, frame[slices.selection], columns)
-    path = REPORTS / f"train_{as_of_text}.json"
+    register(report, candidates, frame[slices.selection], columns, model_name, experiment)
+    path = reports / f"train_{as_of_text}.json"
     path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     return report
 

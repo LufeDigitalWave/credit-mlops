@@ -16,7 +16,7 @@ from mlflow import MlflowClient
 
 from data.prepare import ROOT
 from decision.profit import Economics, Labels, Scores, best_cutoff, curve
-from training.data import load_training_frame, read_tables
+from training.data import read_tables, training_window
 from training.registry import CHALLENGER, CHAMPION, MODEL_NAME, connect, load
 from training.split import make_slices
 
@@ -123,15 +123,20 @@ def record(
 
 
 def run(
-    as_of: str, aliases: tuple[str, ...] = (CHAMPION, CHALLENGER), overwrite: bool = False
+    as_of: str,
+    aliases: tuple[str, ...] = (CHAMPION, CHALLENGER),
+    overwrite: bool = False,
+    gate_months: int = 0,
+    model_name: str = MODEL_NAME,
+    reports: Path = REPORTS,
 ) -> dict[str, Any]:
     money = Economics.from_toml()
     tables = read_tables()
-    frame = load_training_frame(tables, pd.Timestamp(f"{as_of}-01"))
+    frame, _ = training_window(tables, pd.Timestamp(f"{as_of}-01"), gate_months)
     selection = frame[make_slices(frame["issue_d"]).selection]
     bad = selection["is_bad"].to_numpy("int64")
     client = connect()
-    REPORTS.mkdir(parents=True, exist_ok=True)
+    reports.mkdir(parents=True, exist_ok=True)
 
     report: dict[str, Any] = {
         "as_of": as_of,
@@ -140,11 +145,11 @@ def run(
         "models": {},
     }
     for alias in aliases:
-        model = load(client, alias)
+        model = load(client, alias, model_name)
         scores = model.score(selection)
         choice = choose_cutoff(bad, scores, money)
-        record(client, model.version, choice, money, as_of, overwrite=overwrite)
-        chart = REPORTS / f"profit_curve_{as_of}_{alias}.png"
+        record(client, model.version, choice, money, as_of, model_name, overwrite)
+        chart = reports / f"profit_curve_{as_of}_{alias}.png"
         profit_chart(
             curve(bad, scores, money, CUTOFFS),
             choice,
@@ -152,7 +157,7 @@ def run(
             chart,
         )
         report["models"][alias] = {"version": model.version, **choice}
-    path = REPORTS / f"decision_{as_of}.json"
+    path = reports / f"decision_{as_of}.json"
     path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     return report
 
