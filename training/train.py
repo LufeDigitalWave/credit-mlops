@@ -215,6 +215,7 @@ def register(
     versions: dict[str, str] = {}
     tags = {
         "as_of": report["as_of"],
+        "gate_months": str(report.get("gate_months", 0)),
         "source_sha256": report["source_sha256"],
         "frame_sha256": report["frame_sha256"],
         "git_commit": report["git"]["commit"],

@@ -32,7 +32,7 @@ from features.store import APPLICATION_VIEW, entity_frame, historical_features, 
 from monitoring.inject import inject
 from serving.batch.score import month_range
 from serving.core import Decider, load_decider
-from training.data import Tables, load_training_frame, read_tables
+from training.data import Tables, read_tables, training_window
 from training.features import CATEGORICAL, model_input
 from training.registry import CHAMPION, connect, version_of
 from training.split import make_slices
@@ -192,10 +192,10 @@ def build_monitor() -> tuple[Monitor, Any]:
     if version is None:
         raise SystemExit("no champion: run training.train and decision.choose")
     decider = load_decider(client, version)
-    # The reference belongs to the version, like its cutoff.
+    # The reference belongs to the version, like its cutoff, and so does its window.
     as_of = pd.Timestamp(f"{decider.model.tags['as_of']}-01")
     tables = read_tables()
-    frame = load_training_frame(tables, as_of)
+    frame, _ = training_window(tables, as_of, int(decider.model.tags.get("gate_months", 0)))
     slices = make_slices(frame["issue_d"])
     reference = frame[slices.calibration | slices.selection].reset_index(drop=True)
     store = open_store(FEAST, {"type": "redis", "connection_string": redis_address()})
@@ -281,7 +281,7 @@ def main(arguments: list[str] | None = None) -> int:
     results = windows(
         monitor, store, month_range(options.months or f"{start}:{last}"), options.inject
     )
-    if options.months is None and not options.inject:
+    if len(results) > 1 and not options.inject:
         summary = {
             "model_version": monitor.decider.model.version,
             "months": len(results),

@@ -82,6 +82,7 @@ def exercise_aliases(tmp_path: Path, name: str, experiment: str) -> None:
     loaded = load(client, CHAMPION, name)
     assert loaded.columns == columns
     assert loaded.tags["candidate"] == "logistic"
+    assert loaded.tags["gate_months"] == "0"
     np.testing.assert_allclose(loaded.score(frame), candidates["logistic"]["scores"], atol=1e-12)
 
 
