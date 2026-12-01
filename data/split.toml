@@ -1,0 +1,10 @@
+# Temporal split. Months are inclusive and refer to the loan issue month (decision date).
+# Rationale and cohort counts: docs/adr/0002-temporal-split-label-maturity.md
+term_months = 36
+# Months after the end of the term until a cohort's outcomes are treated as known.
+charge_off_grace_months = 5
+train_end = "2011-12"
+validation_end = "2012-08"
+# First month of the simulated production period. Training and validation labels
+# must already be available on this date.
+production_start = "2016-01"
