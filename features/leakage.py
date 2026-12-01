@@ -25,7 +25,7 @@ class LeakageError(AssertionError):
 
 def _upto(frame: pd.DataFrame, cutoff: pd.Timestamp, keys: Sequence[str]) -> pd.DataFrame:
     # to_datetime: a builder that returns no rows gives an untyped empty column.
-    stamps = pd.to_datetime(frame[TIMESTAMP])
+    stamps = pd.to_datetime(frame[TIMESTAMP]).dt.as_unit("ns")
     zone = getattr(stamps.dtype, "tz", None)
     limit = cutoff.tz_localize(zone) if zone is not None else cutoff
     typed = frame.assign(**{TIMESTAMP: stamps})
@@ -118,6 +118,30 @@ def leaked_columns(
         candidate = _upto(build(known_applications, known_outcomes, cutoff), cutoff, keys)
         found |= _differences(reference, candidate)
     return found
+
+
+def served_table_differences(
+    table: pd.DataFrame,
+    build: Builder,
+    applications: pd.DataFrame,
+    outcomes: pd.DataFrame,
+    cutoff: pd.Timestamp,
+    keys: Sequence[str],
+    *,
+    month_is_visible: bool = False,
+) -> set[str]:
+    """Columns of a stored table that differ from a rebuild using only what was known.
+
+    Checks the file the store actually serves, which was built with every month at
+    once: it catches a builder that peeked past `cutoff` and a table out of date.
+    """
+    issued = applications["issue_d"]
+    visible = issued <= cutoff if month_is_visible else issued < cutoff
+    past, blanked = _unknown_worlds(applications, outcomes, cutoff, visible)[0]
+    served = _upto(table, cutoff, keys)
+    if served.empty:
+        raise ValueError(f"no rows to check up to {cutoff:%Y-%m}")
+    return _differences(served, _upto(build(past, blanked, cutoff), cutoff, keys))
 
 
 def assert_no_leakage(

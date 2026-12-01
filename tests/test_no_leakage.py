@@ -9,7 +9,13 @@ import pandas as pd
 import pytest
 
 from features.build import SEGMENTS, application_features, segment_features
-from features.leakage import Builder, LeakageError, assert_no_leakage, leaked_columns
+from features.leakage import (
+    Builder,
+    LeakageError,
+    assert_no_leakage,
+    leaked_columns,
+    served_table_differences,
+)
 from features.traps import TRAPS
 from tests.world import month, world
 
@@ -78,3 +84,59 @@ def test_detector_names_the_leaked_column(trap: str, cutoff: str, column: str) -
     found = leaked_columns(TRAPS[trap]("zip_code"), applications, outcomes, month(cutoff), ["zip3"])
 
     assert column in found
+
+
+HORIZON = month("2014-01")
+
+
+def served(builder: Builder, until: pd.Timestamp) -> pd.DataFrame:
+    """The table as the store would receive it: built once, with every month, in microseconds."""
+    applications, outcomes = world()
+    table = builder(applications, outcomes, until)
+    return table.assign(event_timestamp=table["event_timestamp"].dt.as_unit("us"))
+
+
+def test_served_table_equals_a_rebuild_from_what_was_known() -> None:
+    applications, outcomes = world()
+    builder = segment_builder("zip_code")
+    table = served(builder, HORIZON)
+
+    for cutoff in CUTOFFS:
+        assert (
+            served_table_differences(table, builder, applications, outcomes, cutoff, ["zip3"])
+            == set()
+        )
+
+
+def test_served_application_table_equals_a_rebuild() -> None:
+    applications, outcomes = world()
+    table = served(application_builder, HORIZON)
+
+    found = served_table_differences(
+        table,
+        application_builder,
+        applications,
+        outcomes,
+        month("2011-02"),
+        ["loan_id"],
+        month_is_visible=True,
+    )
+
+    assert found == set()
+
+
+def test_served_table_that_peeked_ahead_is_reported() -> None:
+    applications, outcomes = world()
+    leaky = served(TRAPS["encodes_target_over_everything"]("zip_code"), HORIZON)
+    honest = segment_builder("zip_code")
+
+    found = served_table_differences(
+        leaky[["zip3", "event_timestamp", "bad_rate_known"]],
+        honest,
+        applications,
+        outcomes,
+        month("2013-06"),
+        ["zip3"],
+    )
+
+    assert found == {"bad_rate_known"}

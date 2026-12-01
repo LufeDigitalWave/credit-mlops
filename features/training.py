@@ -14,8 +14,14 @@ import pandas as pd
 
 from data.prepare import PROCESSED
 from features.reports import peak_memory_mb, write_report
-from features.run import FEAST, redis_address
-from features.store import entity_frame, historical_features, open_store, training_frame
+from features.run import FEAST, TABLES, redis_address
+from features.store import (
+    differences_from_exact_merge,
+    entity_frame,
+    historical_features,
+    open_store,
+    training_frame,
+)
 
 
 def main(arguments: list[str] | None = None) -> int:
@@ -31,7 +37,8 @@ def main(arguments: list[str] | None = None) -> int:
 
     started = time.perf_counter()
     if options.all:
-        frame = historical_features(store, entity_frame(applications))
+        entities = entity_frame(applications)
+        frame = historical_features(store, entities)
         name = "join_all.json"
     else:
         frame = training_frame(store, applications, outcomes, pd.Timestamp(f"{options.as_of}-01"))
@@ -55,12 +62,17 @@ def main(arguments: list[str] | None = None) -> int:
             for period in sorted(periods.unique())
         },
     }
-    if not options.all:
+    different: list[str] = []
+    if options.all:
+        different = differences_from_exact_merge(frame, entities, TABLES)
+        report["different_from_exact_merge"] = different
+        print({"different_from_exact_merge": different})
+    else:
         report["bad_rate"] = round(float(frame["is_bad"].astype("float64").mean()), 4)
         frame.to_parquet(PROCESSED / "training_frame.parquet", index=False)
     write_report(name, report)
     print({key: report[key] for key in ("rows", "features", "seconds", "peak_memory_mb")})
-    return 0
+    return 1 if different else 0
 
 
 if __name__ == "__main__":

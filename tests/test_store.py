@@ -10,6 +10,7 @@ import pytest
 from feast import FeatureStore
 
 from features.store import (
+    differences_from_exact_merge,
     entity_frame,
     historical_features,
     materialize,
@@ -34,9 +35,18 @@ def build_store(work: Path, online: dict[str, str], project: str) -> FeatureStor
 
 
 @pytest.fixture(scope="module")
-def store(tmp_path_factory: pytest.TempPathFactory) -> FeatureStore:
-    work = tmp_path_factory.mktemp("feast")
+def work(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    return tmp_path_factory.mktemp("feast")
+
+
+@pytest.fixture(scope="module")
+def store(work: Path) -> FeatureStore:
     return build_store(work, {"type": "sqlite", "path": str(work / "online.db")}, "unit")
+
+
+@pytest.fixture(scope="module")
+def tables(work: Path, store: FeatureStore) -> Path:
+    return work / "tables"
 
 
 def decided_at(loan_ids: list[int], when: pd.Timestamp) -> pd.DataFrame:
@@ -74,7 +84,35 @@ def test_join_returns_nothing_rather_than_a_stale_month(store: FeatureStore) -> 
     result = historical_features(store, five_months_after_the_tables_end)
 
     assert pd.isna(result.loc[0, "zip_stats__loan_amnt_mean_12m"])
-    assert pd.isna(result.loc[0, "zip_stats__known_outcomes"])
+    assert pd.isna(result.loc[0, "zip_stats__bad_rate_known"])
+
+
+def test_facts_about_the_application_never_expire(store: FeatureStore) -> None:
+    years_after_the_request = decided_at([3], month("2013-07"))
+
+    result = historical_features(store, years_after_the_request)
+
+    assert result.loc[0, "application_features__loan_amnt"] == 3000.0
+
+
+def test_cumulative_counts_are_not_served(store: FeatureStore) -> None:
+    applications, _ = world()
+
+    result = historical_features(store, entity_frame(applications))
+
+    # A count that only grows would tell the model what time it is.
+    assert not [column for column in result.columns if column.endswith("known_outcomes")]
+
+
+def test_join_equals_an_exact_month_merge(store: FeatureStore, tables: Path) -> None:
+    applications, _ = world()
+    entities = entity_frame(applications)
+
+    joined = historical_features(store, entities, chunk_rows=2)
+
+    assert differences_from_exact_merge(joined, entities, tables) == []
+    joined.loc[0, "state_stats__dti_mean_12m"] = -1.0
+    assert differences_from_exact_merge(joined, entities, tables) == ["state_stats__dti_mean_12m"]
 
 
 def test_joining_in_chunks_gives_the_same_rows(store: FeatureStore) -> None:

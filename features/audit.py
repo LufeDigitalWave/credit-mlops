@@ -1,8 +1,9 @@
 """Leakage audit on the real data.
 
 1. Runs the invariance detector on every real feature view at several decision months.
-2. Runs the deliberately leaky builders on the same data: they must be caught.
-3. Screens raw columns by univariate AUC. The detector cannot see leakage already
+2. Compares the tables the store serves with a rebuild from what was known.
+3. Runs the deliberately leaky builders on the same data: they must be caught.
+4. Screens raw columns by univariate AUC. The detector cannot see leakage already
    inside a source column, and a value refreshed after the loan shows an AUC far
    above anything known at application time.
 
@@ -22,8 +23,10 @@ from features.build import (
     application_features,
     segment_features,
 )
-from features.leakage import Builder, leaked_columns
+from features.leakage import Builder, leaked_columns, served_table_differences
 from features.reports import write_report
+from features.run import TABLES
+from features.store import APPLICATION_VIEW, SEGMENT_VIEWS
 from features.traps import TRAPS
 
 CUTOFFS = ("2011-01", "2012-06", "2014-01", "2016-01")
@@ -101,6 +104,32 @@ def main() -> int:
     }
     print(f"application: {real['application']}", flush=True)
 
+    served: dict[str, dict[str, list[str]]] = {}
+    sources: list[tuple[str, Builder, str, bool]] = [
+        (APPLICATION_VIEW, _application_builder, "loan_id", True)
+    ]
+    sources += [
+        (SEGMENT_VIEWS[key], _segment_builder(segment), key, False)
+        for segment, key in SEGMENTS.items()
+    ]
+    for view, builder, key, month_is_visible in sources:
+        table = pd.read_parquet(TABLES / f"{view}.parquet")
+        served[view] = {
+            f"{cutoff:%Y-%m}": sorted(
+                served_table_differences(
+                    table,
+                    builder,
+                    applications,
+                    outcomes,
+                    cutoff,
+                    [key],
+                    month_is_visible=month_is_visible,
+                )
+            )
+            for cutoff in cutoffs
+        }
+        print(f"served {view}: {served[view]}", flush=True)
+
     traps = {}
     for name, trap in TRAPS.items():
         traps[name] = sorted(
@@ -109,7 +138,9 @@ def main() -> int:
         print(f"trap {name}: {traps[name]}", flush=True)
 
     screen = _screen(applications, outcomes)
-    clean = not any(found for views in real.values() for found in views.values())
+    clean = not any(
+        found for views in [*real.values(), *served.values()] for found in views.values()
+    )
     caught = all(traps.values())
     write_report(
         "leakage_audit.json",
@@ -117,6 +148,7 @@ def main() -> int:
             "cutoffs": list(CUTOFFS),
             "applications": len(applications),
             "real_features_leaked_columns": real,
+            "served_tables_different_columns": served,
             "traps_cutoff": CUTOFFS[2],
             "traps_leaked_columns": traps,
             "univariate_auc": screen,

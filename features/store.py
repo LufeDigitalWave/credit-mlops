@@ -26,9 +26,12 @@ SEGMENT_VIEWS = {"zip3": "zip_stats", "state": "state_stats", "loan_purpose": "p
 SERVICE = "credit_risk_v1"
 ENTITY_KEYS = ("loan_id", *SEGMENT_VIEWS)
 CHUNK_ROWS = 50_000
-# One step of the monthly grid plus margin. It keeps a stale month from being served
-# and lets the engine discard old rows inside the join instead of sorting all of them.
-TTL = timedelta(days=40)
+# Segment views only. One step of the monthly grid plus margin: a lookup can fall back
+# at most one month, and the engine discards older rows inside the join instead of
+# sorting all of them. Facts about an application never expire.
+SEGMENT_TTL = timedelta(days=40)
+# Kept in the table but not served: a count that only grows tells the model the date.
+SEGMENT_SERVED = tuple(c for c in SEGMENT_FEATURES if c != "known_outcomes")
 
 
 def _microseconds(frame: pd.DataFrame) -> pd.DataFrame:
@@ -71,13 +74,13 @@ def open_store(work: Path, online: dict[str, str], project: str = "credit_mlops"
 
 
 def register(store: FeatureStore, tables: Path) -> None:
-    def view(name: str, entity: Entity, schema: list[Field]) -> FeatureView:
+    def view(name: str, entity: Entity, schema: list[Field], ttl: timedelta) -> FeatureView:
         source = FileSource(
             name=f"{name}_source",
             path=str((tables / f"{name}.parquet").resolve()),
             timestamp_field=TIMESTAMP,
         )
-        return FeatureView(name=name, entities=[entity], schema=schema, source=source, ttl=TTL)
+        return FeatureView(name=name, entities=[entity], schema=schema, source=source, ttl=ttl)
 
     loan = Entity(name="loan", join_keys=["loan_id"], value_type=ValueType.INT64)
     segments = {
@@ -85,11 +88,9 @@ def register(store: FeatureStore, tables: Path) -> None:
     }
     numeric = [Field(name=c, dtype=Float64) for c in (*APPLICATION_NUMERIC, *DERIVED)]
     categorical = [Field(name=c, dtype=String) for c in APPLICATION_CATEGORICAL]
-    views: list[Any] = [view(APPLICATION_VIEW, loan, numeric + categorical)]
-    views += [
-        view(name, segments[key], [Field(name=c, dtype=Float64) for c in SEGMENT_FEATURES])
-        for key, name in SEGMENT_VIEWS.items()
-    ]
+    views: list[Any] = [view(APPLICATION_VIEW, loan, numeric + categorical, timedelta(0))]
+    served = [Field(name=c, dtype=Float64) for c in SEGMENT_SERVED]
+    views += [view(name, segments[key], served, SEGMENT_TTL) for key, name in SEGMENT_VIEWS.items()]
     service = FeatureService(name=SERVICE, features=views)
     store.apply([loan, *segments.values(), *views, service])
 
@@ -190,9 +191,14 @@ def online_differences(store: FeatureStore, entities: pd.DataFrame) -> list[str]
     online = online_features(store, entities).set_index("loan_id").sort_index()
     if not offline.index.equals(online.index):
         raise ValueError("offline and online returned different applications")
+    return _different_columns(offline, online)
+
+
+def _different_columns(left_frame: pd.DataFrame, right_frame: pd.DataFrame) -> list[str]:
+    """Feature columns that differ between two frames sharing the same index."""
     different = []
-    for column in sorted(c for c in offline.columns if "__" in c):
-        left, right = offline[column], online[column]
+    for column in sorted(c for c in left_frame.columns if "__" in c):
+        left, right = left_frame[column], right_frame[column]
         both_missing = left.isna() & right.isna()
         if pd.api.types.is_numeric_dtype(left):
             close = np.isclose(
@@ -207,3 +213,28 @@ def online_differences(store: FeatureStore, entities: pd.DataFrame) -> list[str]
         if not same.all():
             different.append(column)
     return different
+
+
+def differences_from_exact_merge(
+    joined: pd.DataFrame, entities: pd.DataFrame, tables: Path
+) -> list[str]:
+    """Check a join against plain pandas, for entities dated on their decision month.
+
+    On those dates the point-in-time answer is simply the row of that month, so an
+    exact merge is an independent oracle for the engine, the expiry and the chunks.
+    """
+    expected = _microseconds(entities)
+    application_columns = [*APPLICATION_NUMERIC, *DERIVED, *APPLICATION_CATEGORICAL]
+    sources = [(APPLICATION_VIEW, ["loan_id"], application_columns)]
+    sources += [
+        (name, [key, TIMESTAMP], list(SEGMENT_SERVED)) for key, name in SEGMENT_VIEWS.items()
+    ]
+    for name, keys, columns in sources:
+        table = pd.read_parquet(tables / f"{name}.parquet", columns=[*keys, *columns])
+        renamed = table.rename(columns={c: f"{name}__{c}" for c in columns})
+        expected = expected.merge(renamed, on=keys, how="left", validate="many_to_one")
+    left = expected.set_index("loan_id").sort_index()
+    right = joined.set_index("loan_id").sort_index()
+    if not left.index.equals(right.index):
+        raise ValueError("join returned different applications")
+    return _different_columns(left, right)
