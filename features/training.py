@@ -69,7 +69,7 @@ def main(arguments: list[str] | None = None) -> int:
         print({"different_from_exact_merge": different})
     else:
         report["bad_rate"] = round(float(frame["is_bad"].astype("float64").mean()), 4)
-        frame.to_parquet(PROCESSED / "training_frame.parquet", index=False)
+        frame.to_parquet(PROCESSED / f"training_frame_{options.as_of}.parquet", index=False)
     write_report(name, report)
     print({key: report[key] for key in ("rows", "features", "seconds", "peak_memory_mb")})
     return 1 if different else 0
