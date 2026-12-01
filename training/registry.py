@@ -45,7 +45,9 @@ def trusted_types(model: Any) -> list[str]:
     return found
 
 
-def log_candidate(model: Any, sample: pd.DataFrame, columns: Sequence[str]) -> str:
+def log_candidate(
+    model: Any, sample: pd.DataFrame, columns: Sequence[str], name: str = MODEL_NAME
+) -> str:
     """Log the calibrated pipeline in the active run and return its registry version."""
     inputs = model_input(sample, columns)
     info = mlflow.sklearn.log_model(
@@ -55,14 +57,14 @@ def log_candidate(model: Any, sample: pd.DataFrame, columns: Sequence[str]) -> s
         skops_trusted_types=trusted_types(model),
         signature=infer_signature(inputs, model.predict_proba(inputs)),
         pyfunc_predict_fn="predict_proba",
-        registered_model_name=MODEL_NAME,
+        registered_model_name=name,
     )
     return str(info.registered_model_version)
 
 
-def version_of(client: MlflowClient, alias: str) -> str | None:
+def version_of(client: MlflowClient, alias: str, name: str = MODEL_NAME) -> str | None:
     try:
-        return str(client.get_model_version_by_alias(MODEL_NAME, alias).version)
+        return str(client.get_model_version_by_alias(name, alias).version)
     except MlflowException as error:
         if error.error_code in ("RESOURCE_DOES_NOT_EXIST", "INVALID_PARAMETER_VALUE"):
             return None
@@ -82,13 +84,13 @@ class LoadedModel:
         return np.asarray(result, dtype="float64")[:, 1]
 
 
-def load(client: MlflowClient, alias_or_version: str) -> LoadedModel:
+def load(client: MlflowClient, alias_or_version: str, name: str = MODEL_NAME) -> LoadedModel:
     """Load by alias (champion, challenger) or by version number."""
     if alias_or_version.isdigit():
-        version = client.get_model_version(MODEL_NAME, alias_or_version)
+        version = client.get_model_version(name, alias_or_version)
     else:
-        version = client.get_model_version_by_alias(MODEL_NAME, alias_or_version)
-    model = mlflow.pyfunc.load_model(f"models:/{MODEL_NAME}/{version.version}")
+        version = client.get_model_version_by_alias(name, alias_or_version)
+    model = mlflow.pyfunc.load_model(f"models:/{name}/{version.version}")
     schema = model.metadata.get_input_schema()
     return LoadedModel(
         version=str(version.version),

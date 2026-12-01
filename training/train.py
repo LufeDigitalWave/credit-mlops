@@ -190,9 +190,11 @@ def register(
     candidates: dict[str, dict[str, Any]],
     sample: pd.DataFrame,
     columns: list[str],
+    model_name: str = MODEL_NAME,
+    experiment: str = EXPERIMENT,
 ) -> None:
     client = connect()
-    mlflow.set_experiment(EXPERIMENT)
+    mlflow.set_experiment(experiment)
     versions: dict[str, str] = {}
     tags = {
         "as_of": report["as_of"],
@@ -220,22 +222,24 @@ def register(
                     mlflow.log_metrics({f"{prefix}_{k}": v for k, v in metrics.items()})
                 mlflow.log_artifact(str(candidate["plot"]))
                 mlflow.log_dict({"features": columns}, "features.json")
-                versions[name] = log_candidate(candidate["model"], sample.head(50), columns)
+                versions[name] = log_candidate(
+                    candidate["model"], sample.head(50), columns, model_name
+                )
                 for key, value in {**tags, "candidate": name, "run_id": child.info.run_id}.items():
-                    client.set_model_version_tag(MODEL_NAME, versions[name], key, value)
+                    client.set_model_version_tag(model_name, versions[name], key, value)
 
     winner = report["winner"]
     other = next(name for name in versions if name != winner)
-    first_training = version_of(client, CHAMPION) is None
+    first_training = version_of(client, CHAMPION, model_name) is None
     if first_training:
-        client.set_registered_model_alias(MODEL_NAME, CHAMPION, versions[winner])
-        client.set_registered_model_alias(MODEL_NAME, CHALLENGER, versions[other])
+        client.set_registered_model_alias(model_name, CHAMPION, versions[winner])
+        client.set_registered_model_alias(model_name, CHALLENGER, versions[other])
     else:
-        client.set_registered_model_alias(MODEL_NAME, CHALLENGER, versions[winner])
+        client.set_registered_model_alias(model_name, CHALLENGER, versions[winner])
 
     # The registered artifact must score exactly like the model that was measured.
     for name, candidate in candidates.items():
-        loaded = load(client, versions[name])
+        loaded = load(client, versions[name], model_name)
         difference = np.max(np.abs(loaded.score(sample) - candidate["scores"]))
         report["candidates"][name]["registry_version"] = versions[name]
         report["candidates"][name]["registry_max_score_difference"] = float(difference)
