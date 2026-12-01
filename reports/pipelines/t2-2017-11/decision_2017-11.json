@@ -1,0 +1,56 @@
+{
+  "as_of": "2017-11",
+  "gain_per_good": 1568.21,
+  "cost_per_bad": 4224.66,
+  "models": {
+    "challenger": {
+      "version": "7",
+      "cutoff": 0.31,
+      "breakeven": 0.2707,
+      "distance_to_breakeven": 0.0393,
+      "tail_alert": false,
+      "rows": 44389,
+      "approval_rate": 0.9928811191961973,
+      "realized_profit": 38065936.13000001,
+      "expected_profit": 38217458.948376864,
+      "approve_all_profit": 38022753.58,
+      "sensitivity": [
+        {
+          "cost_multiplier": 0.5,
+          "breakeven": 0.4261,
+          "cutoff": 0.481,
+          "approval_rate": 1.0,
+          "gain_over_approve_all": 0.0
+        },
+        {
+          "cost_multiplier": 1.0,
+          "breakeven": 0.2707,
+          "cutoff": 0.31,
+          "approval_rate": 0.9928811191961973,
+          "gain_over_approve_all": 43182.55000001192
+        },
+        {
+          "cost_multiplier": 1.5,
+          "breakeven": 0.1984,
+          "cutoff": 0.203,
+          "approval_rate": 0.8884858861429633,
+          "gain_over_approve_all": 1375771.6999999993
+        },
+        {
+          "cost_multiplier": 2.0,
+          "breakeven": 0.1565,
+          "cutoff": 0.157,
+          "approval_rate": 0.741647705512627,
+          "gain_over_approve_all": 5576998.280000001
+        },
+        {
+          "cost_multiplier": 3.0,
+          "breakeven": 0.1101,
+          "cutoff": 0.107,
+          "approval_rate": 0.4680889409538399,
+          "gain_over_approve_all": 19201159.81
+        }
+      ]
+    }
+  }
+}

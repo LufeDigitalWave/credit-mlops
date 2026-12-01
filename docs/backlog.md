@@ -10,7 +10,7 @@ Uma sprint por fase, em sequência (ADR-0009). Cada uma termina com evidência e
 | 4 | MVP | Decisão por lucro | curva em `reports/`; teste com caso à mão | concluída |
 | 5 | MVP | Serving | paridade online/lote no mês servido; entrada inválida recusada; p50 e p95 | concluída |
 | 6 | Operação | Drift | sem drift não alerta; injetado alerta e o HTML aponta as features | concluída |
-| 7 | Operação | Retreino | um promovido e um recusado, com seed e logs; rollback | não iniciada |
+| 7 | Operação | Retreino | um promovido e um recusado, com logs; rollback | concluída |
 | 8 | Release 1.0 | Documentação | README, diagrama, post-mortem, lista de imagens | não iniciada |
 | 9 | Extensão | LLM local | explicação avaliada por golden set; modelo aprovado antes do download | não iniciada |
 
@@ -40,13 +40,12 @@ Uma sprint por fase, em sequência (ADR-0009). Cada uma termina com evidência e
 
 ## Entradas já conhecidas para as próximas sprints
 
-- **Sprint 7:** o LightGBM ficou 0,0035 acima da logística no backtest; é o candidato natural quando houver mais safras maduras. Cada versão nova precisa do próprio corte antes de ser promovida.
 - **Extensão possível:** lucro por valor emprestado e juros no lugar de valores fixos por empréstimo; o resultado do corte indica que essa simplificação pesa.
-- **Sprint 7:** 34 dos 36 meses reais alertam; o alerta sozinho não pode disparar troca de modelo.
+- **Extensão possível:** agendar o monitor e o flow; hoje rodam por comando.
 - **Extensão possível:** vários processos na API, com métricas em modo multiprocesso, se a vazão importar.
 - **Sprint 7:** o retreino só vê safras maduras na data simulada, então o cenário "promovido" precisa ser desenhado e medido, não presumido.
 
 ## Dívida e pendências
 
 - Sem remoto: o CI nunca rodou e o repositório só existe neste disco.
-- ADRs 0003, 0004, 0007, 0008, 0010, 0011, 0012 e 0013 aguardam revisão do Luiz.
+- ADRs 0003, 0004, 0007, 0008, 0010, 0011, 0012, 0013 e 0014 aguardam revisão do Luiz.

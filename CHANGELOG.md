@@ -16,3 +16,4 @@
 - Corrigido na Fase 5: contadores do Prometheus compartilhados por causa do Feast; erro 503 nas primeiras requisições concorrentes; conexão nova ao Redis a cada requisição.
 - Fase 6: drift por PSI com Evidently, regra fixada antes das janelas, controle sem drift, drift injetado e série dos 36 meses.
 - Corrigido na Fase 6: telemetria do Evidently e do MLflow desligada.
+- Fase 7: flow de retreino no Prefect, portão de promoção, rollback e dois cenários reais (um recusado, um promovido).

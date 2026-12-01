@@ -6,7 +6,7 @@ Projeto de portfólio. **Não serve para decidir crédito de ninguém.**
 
 ## Estado
 
-Fase 6 de 8 (mais uma extensão com LLM local). Prontos: base, dados com split temporal, feature store sem vazamento, treino, registro, decisão por lucro, serving e monitoramento de drift. Todo o resto está **pendente**. Detalhe em [docs/backlog.md](docs/backlog.md).
+Fase 7 de 8 (mais uma extensão com LLM local). Prontos: base, dados com split temporal, feature store sem vazamento, treino, registro, decisão por lucro, serving, drift e retreino com portão. Falta a documentação final. Detalhe em [docs/backlog.md](docs/backlog.md).
 
 ## Como rodar
 
@@ -33,6 +33,10 @@ uv run python -m serving.loadtest
 uv run python -m monitoring.drift --control            # sem drift: sem alerta
 uv run python -m monitoring.drift --control --inject   # drift injetado: alerta
 uv run python -m monitoring.drift                      # os 36 meses de produção
+uv run python -m pipelines.retrain --as-of 2016-01 --scenario t1-2016-01
+uv run python -m pipelines.retrain --as-of 2017-11 --scenario t2-2017-11
+uv run python -m pipelines.hindsight --scenario t2-2017-11
+uv run python -m pipelines.rollback                    # volta à campeã anterior
 uv run python -m scripts.verify
 ```
 
@@ -161,11 +165,44 @@ Os dados reais já alertam no primeiro mês de produção, por mudança em uma �
 
 Os relatórios HTML do Evidently ficam em `reports/monitoring/v<versão>/html/` (cerca de 5 MB cada, fora do git). O veredito "dataset drift" do relatório segue a mesma regra do alerta.
 
+## Drift, retreino e depois
+
+Datas simuladas; modelos, dados e números reais. Portão fixado antes ([ADR-0014](docs/adr/0014-promotion-gate.md)): ganho de AUC de pelo menos 0,005, além do ruído, sem piorar a calibração em mais de 0,01, nas 4 safras maduras mais recentes, que o candidato não usou.
+
+**Antes.** O campeão de 2016-01 (regressão logística, versão 2) passa a alertar desde o primeiro mês; o score ultrapassa o limite em 2017-11.
+
+| Retreino | Safras do portão (linhas) | AUC campeão | AUC candidato | Ganho (intervalo de 95%) | Decisão |
+|---|---|---|---|---|---|
+| T1, alerta de 2016-01 | 2012-05 a 2012-08 (13.531) | 0,6555 | 0,6544 | -0,0011 (-0,0027 a 0,0005) | **recusado** |
+| T2, alerta de 2017-11 | 2014-03 a 2014-06 (49.471) | 0,6254 | 0,6551 | 0,0297 (0,0260 a 0,0339) | **promovido** |
+
+Em T1 quase não havia rótulo novo, e as safras do portão eram as mesmas em que o campeão tinha sido escolhido, o que favorece o campeão. Em T2 o candidato (LightGBM, versão 7) venceu e passou a `champion`; a API trocou de versão sozinha.
+
+**Depois**, a posteriori, em 317.841 empréstimos de 2014-07 a 2015-10 que nenhuma das duas versões tinha usado (`pipelines.hindsight`):
+
+| | Versão 2 | Versão 7 |
+|---|---|---|
+| AUC | 0,6346 | 0,6592 |
+| KS | 0,1948 | 0,2317 |
+| Erro de calibração | 0,0103 | 0,0199 |
+| Lucro no próprio corte (US$ mi) | 227,9 | 230,7 |
+| Aprovando todos (US$ mi) | 229,4 | 229,4 |
+
+A versão 7 separa melhor e o corte dela supera aprovar todos; a calibração ficou pior.
+
+**Drift depois da troca**, nos 13 meses de 2017-12 a 2018-12, cada versão contra a própria referência:
+
+| | Versão 2 | Versão 7 |
+|---|---|---|
+| Meses com alerta | 13 | 13 |
+| Meses com score acima do limite | 13 | 0 |
+
+**Rollback.** `uv run python -m pipelines.rollback` devolveu o alias à versão 2 e a API acompanhou; depois a versão 7 foi restaurada. Cada movimento está em `reports/pipelines/promotions.jsonl`.
+
 ## Resultados
 
 | Item | Valor |
 |---|---|
-| História do drift (retreino) | pendente |
 
 ## Real e simulado
 

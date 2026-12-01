@@ -1,0 +1,64 @@
+{
+  "scenario": "t2-2017-11",
+  "as_of": "2017-11",
+  "model": "credit-risk",
+  "simulated": false,
+  "candidate_fraction": 1.0,
+  "alert": {
+    "score_psi": 0.100323,
+    "drifted_features": [
+      "application_features__revol_util"
+    ]
+  },
+  "status": "promoted",
+  "gate": {
+    "rows": 49471,
+    "metrics": {
+      "champion": {
+        "auc": 0.6254003465253588,
+        "ks": 0.1844394921430869,
+        "ece": 0.016563812615191114,
+        "brier": 0.11512194752093521,
+        "rows": 49471.0,
+        "bad_rate": 0.1346647530876675
+      },
+      "candidate": {
+        "auc": 0.6550769600483052,
+        "ks": 0.22681643110606303,
+        "ece": 0.007934462575861098,
+        "brier": 0.11251538162138629,
+        "rows": 49471.0,
+        "bad_rate": 0.1346647530876675
+      }
+    },
+    "auc_gain": {
+      "point": 0.02967661352294637,
+      "low": 0.026019499112760604,
+      "high": 0.033873789604854536
+    },
+    "ece_increase": -0.008629350039330016,
+    "rule": {
+      "min_auc_gain": 0.005,
+      "max_ece_increase": 0.01,
+      "gate_months": 4,
+      "resamples": 1000
+    },
+    "checks": {
+      "auc_gain": true,
+      "beyond_noise": true,
+      "calibration": true,
+      "golden": true
+    },
+    "promote": true,
+    "golden_scored": 1000,
+    "champion_version": "2",
+    "champion_cutoff": 0.257,
+    "champion_profit_at_cutoff": 37931285.09,
+    "candidate_version": "7",
+    "candidate_cutoff": 0.31,
+    "candidate_profit_at_cutoff": 39108846.43000001,
+    "gate_labels_known_on_date": true,
+    "gate_first_month": "2014-03",
+    "gate_last_month": "2014-06"
+  }
+}

@@ -1,0 +1,11 @@
+2026-12-01 11:15:07,176 prefect.flow_runs INFO Beginning flow run 'inescapable-frog' for flow 'retrain-on-drift'
+2026-12-01 11:15:07,232 prefect.flow_runs INFO View at http://127.0.0.1:4200/runs/flow-run/f396790f-6f66-4a94-9afc-1c2c1af8f29d
+2026-12-01 11:15:07,871 prefect.task_runs INFO Finished in state Completed()
+2026-12-01 11:15:07,874 prefect.flow_runs INFO drift alert for 2016-01: {'score_psi': 0.024411, 'drifted_features': ['application_features__pub_rec']}
+2026-12-01 11:16:40,238 prefect.task_runs INFO candidate trained: logistic, version 4
+2026-12-01 11:16:40,244 prefect.task_runs INFO Finished in state Completed()
+2026-12-01 11:16:50,362 prefect.task_runs INFO Finished in state Completed()
+2026-12-01 11:17:15,475 prefect.task_runs INFO Finished in state Completed()
+2026-12-01 11:17:15,478 prefect.flow_runs INFO gate on 2012-05 to 2012-08 (13531 rows): champion v2 AUC 0.6555, candidate v4 AUC 0.6544, gain -0.0011 [-0.0027, 0.0005], checks {'auc_gain': False, 'beyond_noise': False, 'calibration': True, 'golden': True}
+2026-12-01 11:17:15,481 prefect.flow_runs INFO REFUSED version 4: the champion stays
+2026-12-01 11:17:16,472 prefect.flow_runs INFO Finished in state Completed()

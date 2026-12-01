@@ -66,6 +66,10 @@ Como o grupo assumido entrou por pouco, o modelo depende da suposição do ADR-0
 
 Corte 0,257 (campeão) e 0,273 (desafiante), gravados nas versões. Na seleção o campeão aprova 95,4% e ganha US$ 202 mil sobre aprovar todos; no backtest a posteriori o mesmo corte perde US$ 4,5 milhões. Não usar este corte como evidência de ganho. Ver [ADR-0011](adr/0011-decision-by-profit.md).
 
+## Versão em serviço após o retreino
+
+A versão 7 (LightGBM, treinada em 2017-11 com safras até 2014-02) é a `champion` desde o cenário T2. No portão: AUC 0,6551 contra 0,6254 da versão 2. A posteriori, em 317.841 empréstimos: AUC 0,6592, erro de calibração 0,0199, corte 0,31. Features: confirmado e assumido, escolhidas pelo mesmo protocolo. Relatórios em `reports/pipelines/t2-2017-11/`.
+
 ## Mudança de população
 
 Um classificador separa a fatia de seleção das anteriores com AUC 0,785 usando só as features escolhidas (puxado por `dti` e FICO): a população já mudava antes de D0. Com todos os grupos, a separação chega a 1,000, porque os agregados mensais funcionam como relógio. Nenhum deles está no modelo.

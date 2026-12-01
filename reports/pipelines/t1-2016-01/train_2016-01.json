@@ -1,0 +1,206 @@
+{
+  "as_of": "2016-01",
+  "gate_months": 4,
+  "sample_fraction": 1.0,
+  "seed": 42,
+  "source_sha256": "55c16f75120f897683f02e7aabcf080d0e4a20c4832feb1d592cfa941bd62a2d",
+  "frame_sha256": "83dbe6c2209047ac361623af2adbf6628126b303a334b4b6948a5f78ab84ec1f",
+  "git": {
+    "commit": "7e56e99f8028199b965c36548ce3632b5ced9b5e",
+    "dirty": "False"
+  },
+  "rows": 38274,
+  "slices": {
+    "fit": {
+      "rows": 16775,
+      "bad_rate": 0.1127,
+      "first_month": "2007-06",
+      "last_month": "2011-02"
+    },
+    "early_stop": {
+      "rows": 6583,
+      "bad_rate": 0.1036,
+      "first_month": "2011-03",
+      "last_month": "2011-08"
+    },
+    "calibration": {
+      "rows": 5738,
+      "bad_rate": 0.1142,
+      "first_month": "2011-09",
+      "last_month": "2011-12"
+    },
+    "selection": {
+      "rows": 9178,
+      "bad_rate": 0.131,
+      "first_month": "2012-01",
+      "last_month": "2012-04"
+    }
+  },
+  "group_gains": {
+    "assumed": {
+      "point": 0.0074073614353876716,
+      "low": 5.128708224951269e-05,
+      "high": 0.014571666762382715
+    },
+    "geography": {
+      "point": 0.0003409250213202153,
+      "low": -0.006315010825253789,
+      "high": 0.006935852143575695
+    },
+    "purpose_trends": {
+      "point": 0.001059855940533816,
+      "low": -0.00037182764611835286,
+      "high": 0.002546646240034192
+    },
+    "known_bad_rates": {
+      "point": 0.0013538431434070297,
+      "low": -0.0007850929548584406,
+      "high": 0.003457195065727544
+    }
+  },
+  "chosen_groups": [
+    "assumed"
+  ],
+  "features": [
+    "application_features__loan_amnt",
+    "application_features__annual_inc",
+    "application_features__dti",
+    "application_features__loan_to_income",
+    "application_features__fico_mean",
+    "application_features__emp_length",
+    "application_features__home_ownership",
+    "application_features__app_purpose",
+    "application_features__credit_history_months",
+    "application_features__delinq_2yrs",
+    "application_features__inq_last_6mths",
+    "application_features__open_acc",
+    "application_features__pub_rec",
+    "application_features__revol_bal",
+    "application_features__revol_util",
+    "application_features__total_acc",
+    "application_features__pub_rec_bankruptcies",
+    "application_features__verification_status"
+  ],
+  "lightgbm_minus_logistic_auc": {
+    "point": 0.006446439985513974,
+    "low": -0.0009071296081002211,
+    "high": 0.014001329949362144
+  },
+  "winner": "logistic",
+  "candidates": {
+    "logistic": {
+      "calibration": "sigmoid",
+      "metrics": {
+        "raw": {
+          "auc": 0.6474689250780628,
+          "ks": 0.21146300799236312,
+          "ece": 0.01647365259694997,
+          "brier": 0.11034220559042457,
+          "rows": 9178.0,
+          "bad_rate": 0.13096535192852474
+        },
+        "sigmoid": {
+          "auc": 0.6474689250780628,
+          "ks": 0.21146300799236312,
+          "ece": 0.01549564861126392,
+          "brier": 0.11029192718963726,
+          "rows": 9178.0,
+          "bad_rate": 0.13096535192852474
+        },
+        "isotonic": {
+          "auc": 0.6454898180398099,
+          "ks": 0.2097851374422769,
+          "ece": 0.01883199763558899,
+          "brier": 0.11063003402808164,
+          "rows": 9178.0,
+          "bad_rate": 0.13096535192852474
+        }
+      },
+      "params": {
+        "C": 0.1,
+        "max_iter": 5000
+      },
+      "registry_version": "4",
+      "registry_max_score_difference": 0.0
+    },
+    "lightgbm": {
+      "calibration": "sigmoid",
+      "metrics": {
+        "raw": {
+          "auc": 0.6539153650635767,
+          "ks": 0.22160032510176125,
+          "ece": 0.017563873505483444,
+          "brier": 0.11013319266204864,
+          "rows": 9178.0,
+          "bad_rate": 0.13096535192852474
+        },
+        "sigmoid": {
+          "auc": 0.6539153650635767,
+          "ks": 0.22160032510176125,
+          "ece": 0.010894664315182828,
+          "brier": 0.10995629777498594,
+          "rows": 9178.0,
+          "bad_rate": 0.13096535192852474
+        },
+        "isotonic": {
+          "auc": 0.6500388749443006,
+          "ks": 0.214591152826199,
+          "ece": 0.01523578286915368,
+          "brier": 0.11091999707800623,
+          "rows": 9178.0,
+          "bad_rate": 0.13096535192852474
+        }
+      },
+      "params": {
+        "n_estimators": 238,
+        "learning_rate": 0.02,
+        "num_leaves": 15,
+        "min_child_samples": 200,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8,
+        "reg_lambda": 5.0,
+        "random_state": 42,
+        "deterministic": true,
+        "force_row_wise": true,
+        "n_jobs": 4,
+        "verbosity": -1
+      },
+      "registry_version": "5",
+      "registry_max_score_difference": 0.0
+    }
+  },
+  "adversarial_validation": {
+    "chosen_features": {
+      "auc": 0.7601337708597853,
+      "top_features": {
+        "application_features__loan_amnt": 0.1423,
+        "application_features__revol_bal": 0.1372,
+        "application_features__revol_util": 0.1236,
+        "application_features__verification_status": 0.1154,
+        "application_features__emp_length": 0.0897,
+        "application_features__app_purpose": 0.0844,
+        "application_features__loan_to_income": 0.0639,
+        "application_features__pub_rec_bankruptcies": 0.0585,
+        "application_features__credit_history_months": 0.044,
+        "application_features__dti": 0.0386
+      }
+    },
+    "all_groups": {
+      "auc": 0.9999999720122786,
+      "top_features": {
+        "purpose_stats__dti_mean_12m": 0.5941,
+        "purpose_stats__apps_share_12m": 0.1081,
+        "purpose_stats__bad_rate_known": 0.0787,
+        "state_stats__bad_rate_known": 0.0667,
+        "state_stats__dti_mean_12m": 0.0369,
+        "zip_stats__bad_rate_known": 0.0363,
+        "state_stats__loan_amnt_mean_12m": 0.0188,
+        "state_stats__annual_inc_mean_12m": 0.0142,
+        "purpose_stats__annual_inc_mean_12m": 0.0117,
+        "purpose_stats__fico_mean_12m": 0.0099
+      }
+    }
+  },
+  "alias_set": "challenger"
+}
