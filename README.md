@@ -90,11 +90,11 @@ A API sobe antes de existir modelo; `/ready` só responde 200 depois de `feature
 
 Endereços locais: [API](http://127.0.0.1:8000/ready), [MLflow](http://127.0.0.1:5000), [Prefect](http://127.0.0.1:4200), [Grafana](http://127.0.0.1:3000) (somente leitura) e [Prometheus](http://127.0.0.1:9090). Portas e a senha local do Postgres mudam copiando `.env.example` para `.env`.
 
-**Números de versão.** "Versão 2" e "versão 7" são as deste registro (a 1 sobrou de uma tentativa que falhou). Num registro novo os números mudam, e com eles as pastas `reports/monitoring/v<versão>/`.
+"Versão 2" e "versão 7", usadas abaixo, são os números deste registro (a 1 sobrou de uma tentativa que falhou). Num registro novo eles mudam, e com eles as pastas `reports/monitoring/v<versão>/`.
 
 ## A história do drift
 
-Os dados e a mudança neles são reais. O que é simulado é o relógio: "hoje" é uma data entre 2016 e 2018.
+Os dados e a mudança neles são reais. Só o relógio é simulado: "hoje" é uma data entre 2016 e 2018.
 
 ### Antes
 
@@ -103,7 +103,7 @@ Em janeiro de 2016 entra em serviço uma regressão logística (versão 2). O mo
 | Janela | PSI do score | Colunas acima do limite | Alerta |
 |---|---|---|---|
 | Metade da referência contra a outra metade (controle) | 0,002 | nenhuma | não |
-| O mesmo controle com drift **injetado** | 1,061 | `dti`, `fico_mean`, `app_purpose` (as três alteradas) | sim |
+| O mesmo controle com drift injetado (simulado) | 1,061 | `dti`, `fico_mean`, `app_purpose` (as três alteradas) | sim |
 | Meses reais de 2016 a 2018 | 0,011 a 0,147 | `pub_rec` em 19 meses, `revol_util` em 15, `loan_amnt` em 13 | 34 de 36 |
 
 ![PSI por mês de produção](reports/monitoring/v2/psi_series.png)
@@ -114,18 +114,18 @@ O alerta toca quase sempre, desde o primeiro mês, por causa de colunas isoladas
 
 ### Retreino
 
-Um alerta não troca modelo: só leva um candidato ao portão ([ADR-0014](docs/adr/0014-promotion-gate.md)). Para ser promovido, o candidato precisa ganhar pelo menos 0,005 de AUC, além do ruído, sem piorar a calibração em mais de 0,01, nas 4 safras maduras mais recentes, que ele não usou.
+O alerta dispara o treino de um candidato, que passa por um portão ([ADR-0014](docs/adr/0014-promotion-gate.md)). Para ser promovido, ele precisa ganhar pelo menos 0,005 de AUC, além do ruído, sem piorar a calibração em mais de 0,01, nas 4 safras maduras mais recentes, que ele não usou.
 
 | Data simulada | Safras do portão (linhas) | AUC em serviço | AUC do candidato | Ganho (intervalo de 95%) | Decisão |
 |---|---|---|---|---|---|
-| 2016-01 | 2012-05 a 2012-08 (13.531) | 0,6555 | 0,6544 | -0,0011 (-0,0027 a 0,0005) | **recusado** |
-| 2017-11 | 2014-03 a 2014-06 (49.471) | 0,6254 | 0,6551 | 0,0297 (0,0260 a 0,0339) | **promovido** |
+| 2016-01 | 2012-05 a 2012-08 (13.531) | 0,6555 | 0,6544 | -0,0011 (-0,0027 a 0,0005) | recusado |
+| 2017-11 | 2014-03 a 2014-06 (49.471) | 0,6254 | 0,6551 | 0,0297 (0,0260 a 0,0339) | promovido |
 
 Em 2016-01 quase não havia rótulo novo, e as safras do portão eram as mesmas em que o modelo em serviço tinha sido escolhido, o que o favorece. Em 2017-11 um LightGBM (versão 7) venceu e a API passou a servi-lo sem reinício.
 
 ### Depois
 
-Os meses de produção não têm rótulo. O que dá para medir são safras posteriores ao portão que nenhuma das duas versões usou: 317.841 empréstimos de 2014-07 a 2015-10, conferidos a posteriori (`pipelines.hindsight`).
+Como os meses de produção não têm rótulo, a comparação usa safras posteriores ao portão que nenhuma das duas versões viu: 317.841 empréstimos de 2014-07 a 2015-10, conferidos a posteriori (`pipelines.hindsight`).
 
 | | Versão 2 | Versão 7 |
 |---|---|---|
@@ -137,9 +137,9 @@ Os meses de produção não têm rótulo. O que dá para medir são safras poste
 
 A versão 7 separa melhor e calibra pior. O corte dela supera aprovar todos em 0,6%, numa janela só e sem intervalo de confiança.
 
-Nos 13 meses de 2017-12 a 2018-12, o PSI do score da versão 2 ficou acima do limite em todos, e o da versão 7 em nenhum. **O alerta continuou nos 13 meses para as duas**: na versão 7 ele vem só das colunas, porque o retreino com dados de 2014 não muda o que chega em 2018.
+Nos 13 meses de 2017-12 a 2018-12, o PSI do score da versão 2 ficou acima do limite em todos, e o da versão 7 em nenhum. Mesmo assim o alerta continuou nos 13 meses para as duas. Na versão 7 ele vem só das colunas, porque o retreino com dados de 2014 não muda o que chega em 2018.
 
-`pipelines.rollback` devolveu o serviço à versão 2 (a API acompanhou em 26 segundos), e a versão 7 foi restaurada em seguida. Cada movimento está em `reports/pipelines/promotions.jsonl`. O modelo de [post-mortem](docs/post-mortem.md) é para preencher com uma execução sua.
+`pipelines.rollback` devolveu o serviço à versão 2, a API acompanhou em 26 segundos (`reports/pipelines/t2-2017-11/rollback_drill.json`) e a versão 7 foi restaurada em seguida. Cada movimento está em `reports/pipelines/promotions.jsonl`. O modelo de [post-mortem](docs/post-mortem.md) é para preencher com uma execução sua.
 
 ## Prova contra vazamento
 
@@ -188,7 +188,7 @@ Parâmetros medidos nos resultados conhecidos em 2016-01: US$ 1.568,21 de ganho 
 | Seleção, onde o corte foi escolhido (13.531) | 95,4% | US$ 9,77 mi | US$ 9,57 mi |
 | Backtest a posteriori (510.296) | 93,3% | US$ 384,8 mi | US$ 389,3 mi |
 
-**Esse corte não se sustentou.** Ele ganha 2,1% onde foi escolhido e depois perde US$ 4,5 milhões: os recusados tiveram 24,8% de maus, abaixo do equilíbrio de 27,1%. Todos já tinham sido aprovados pela plataforma, e o modelo separa pouco dentro desse grupo.
+Esse corte não se sustentou. Ele ganha 2,1% onde foi escolhido e depois perde US$ 4,5 milhões: os recusados tiveram 24,8% de maus, abaixo do equilíbrio de 27,1%. Todos já tinham sido aprovados pela plataforma, e o modelo separa pouco dentro desse grupo.
 
 O resultado depende muito dos parâmetros de negócio. Na seleção, mudando só o custo do mau pagador:
 
@@ -211,7 +211,6 @@ API e lote usam a mesma função de score e de decisão. Um pedido fora do mês 
 | Medição | Valor |
 |---|---|
 | API contra o lote, versão 2, 22.675 pedidos de 2016-01 | diferença máxima 2,2e-16, nenhuma decisão diferente |
-| API contra o lote, versão 7, 29.656 pedidos de 2017-11 | diferença máxima 5,6e-17, nenhuma decisão diferente |
 | API com o carregador atual contra o lote gerado pelo anterior, versão 7, 22.675 pedidos de 2016-01 | diferença máxima 5,6e-17, nenhuma decisão diferente |
 | Lote, versão 2, 2016-01 a 2018-12 | 988.585 pedidos, 94,1% aprovados |
 

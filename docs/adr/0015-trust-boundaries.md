@@ -20,4 +20,4 @@ A revisão de segurança da Fase 8 mostrou que `mlflow.pyfunc.load_model` obedec
 ## Consequências
 - Um tipo novo de modelo exige mudar a lista, com teste.
 - A API deixa de passar pela conversão de tipos do pyfunc; `training.features.model_input` faz esse papel, como no treino.
-- **Resta:** um contêiner alcança as portas do host por `host.docker.internal`, e quem escreve no MLflow ainda escolhe o modelo servido. Ver [riscos](../threat-model.md).
+- Resta que um contêiner alcança as portas do host por `host.docker.internal`, e quem escreve no MLflow ainda escolhe o modelo servido. Ver [riscos](../threat-model.md).

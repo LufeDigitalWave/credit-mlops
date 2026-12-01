@@ -21,7 +21,7 @@ Escopo: máquina local, dado público, sem usuário externo.
 | Troca de campeão indevida | MLflow, `pipelines` | portão com regra em arquivo, só rótulos da data, corte exigido, trilha e rollback | sem autenticação, quem alcança o MLflow move o alias direto |
 | Prefect sem autenticação, contêiner como root | Compose, porta 4200 | só `127.0.0.1`, sem capacidades Linux, sem escalada de privilégio, CORS só para a própria interface, token CSRF, rede própria | um processo local lê execuções e dispara ações pela API do Prefect |
 | Página web alcançando a API pelo navegador (DNS rebinding) | porta 8000 | só os hosts `localhost`, `127.0.0.1` e `api`; sem `/docs` e `/redoc` | MLflow recusa `Host` estranho; Prometheus e Grafana não foram testados contra isso |
-| Contêiner alcançando portas do host | Docker Desktop | redes separadas por necessidade | **as redes não isolam isso:** por `host.docker.internal` um contêiner chega às portas em `127.0.0.1`, e o MLflow aceita um `Host` forjado. Medido do contêiner do Prefect; saída para a internet também fica aberta |
+| Contêiner alcançando portas do host | Docker Desktop | redes separadas por necessidade | as redes não isolam isso: por `host.docker.internal` um contêiner chega às portas em `127.0.0.1`, e o MLflow aceita um `Host` forjado. Medido do contêiner do Prefect; saída para a internet também fica aberta |
 | Corte inválido gravado no registro | tags do modelo | só valor finito entre 0 e 1; ganho e custo finitos e positivos | um corte válido e errado passa |
 | Segredo no git | todo o repositório | `.gitignore`, `.env.example`, gitleaks no gate | |
 | Dado pessoal em log | todos | texto livre não é lido; dataset anonimizado | |

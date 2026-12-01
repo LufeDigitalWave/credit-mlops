@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 1.0.0 (2026-12-01)
 
 ### Adicionado
 - Fase 1: ferramentas do repositório, dependências fixadas e gate local.
