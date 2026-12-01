@@ -6,7 +6,7 @@ Projeto de portfólio. **Não serve para decidir crédito de ninguém.**
 
 ## Estado
 
-Fase 3 de 8 (mais uma extensão com LLM local). Prontos: base, dados com split temporal, serviços, feature store sem vazamento, treino e registro. Todo o resto está **pendente**. Detalhe em [docs/backlog.md](docs/backlog.md).
+Fase 4 de 8 (mais uma extensão com LLM local). Prontos: base, dados com split temporal, serviços, feature store sem vazamento, treino, registro e decisão por lucro. Todo o resto está **pendente**. Detalhe em [docs/backlog.md](docs/backlog.md).
 
 ## Como rodar
 
@@ -23,6 +23,8 @@ uv run python -m features.training --as-of 2016-01  # point-in-time join do trei
 uv run python -m features.audit                     # prova contra vazamento
 uv run python -m training.train --as-of 2016-01     # treina, calibra e registra no MLflow
 uv run python -m training.backtest --as-of 2016-01  # backtest a posteriori, uma vez
+uv run python -m decision.choose --as-of 2016-01    # corte por lucro e curva
+uv run python -m decision.backtest --as-of 2016-01
 uv run python -m scripts.verify
 ```
 
@@ -85,11 +87,33 @@ Regras de decisão escritas antes do primeiro treino ([ADR-0010](docs/adr/0010-e
 
 A diferença em D0 não passava do ruído, então ficou o modelo simples. O backtest, feito com rótulos que só existiram depois, mostra o LightGBM 0,0035 melhor. Detalhes no [model card](docs/model-card.md).
 
+## Decisão por lucro
+
+Parâmetros medidos em D0: US$ 1.568,21 de ganho por bom pagador aprovado e US$ 4.224,66 de custo por mau (`decision.economics`). Regra no [ADR-0011](docs/adr/0011-decision-by-profit.md).
+
+![Curva de lucro do campeão](reports/decision/profit_curve_2016-01_champion.png)
+
+| Medição | Aprova | Lucro no corte 0,257 | Aprovando todos |
+|---|---|---|---|
+| Seleção em D0 (13.531), onde o corte foi escolhido | 95,4% | US$ 9,77 mi | US$ 9,57 mi |
+| Backtest a posteriori (510.296) | 93,3% | US$ 384,8 mi | US$ 389,3 mi |
+
+**O corte não se sustentou.** Na fatia em que foi escolhido ganha 2,1%; depois, perde US$ 4,5 milhões. Os recusados no backtest tiveram 24,8% de maus, abaixo do ponto de equilíbrio de 27,1%: com esses parâmetros, valia aprová-los. Todos os pedidos já tinham passado pelo crivo da plataforma, e o modelo discrimina pouco para cortar dentro deles.
+
+Sensibilidade na seleção, mudando só o custo do mau pagador:
+
+| Custo | Equilíbrio | Corte | Aprovação | Ganho sobre aprovar todos (US$) |
+|---|---|---|---|---|
+| 0,5x | 0,426 | 0,392 | 99,6% | 17 mil |
+| 1x | 0,271 | 0,257 | 95,4% | 202 mil |
+| 1,5x | 0,198 | 0,182 | 78,6% | 1.420 mil |
+| 2x | 0,157 | 0,148 | 60,6% | 3.245 mil |
+| 3x | 0,110 | 0,096 | 25,1% | 9.820 mil |
+
 ## Resultados
 
 | Item | Valor |
 |---|---|
-| Curva de lucro | pendente |
 | Latência p50 e p95 | pendente |
 | História do drift | pendente |
 

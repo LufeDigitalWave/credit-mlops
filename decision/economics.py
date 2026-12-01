@@ -32,7 +32,7 @@ def render(economics: Economics, as_of: str) -> str:
         "# US dollars per approved loan, measured on outcomes known on "
         f"{as_of}.\n"
         f"# Regenerate: uv run python -m decision.economics --as-of {as_of} --write\n"
-        "# Edit by hand to study another business assumption (docs/adr/0011-decision-by-profit.md).\n"
+        "# Edit by hand to study another assumption (docs/adr/0011-decision-by-profit.md).\n"
         f"gain_per_good = {economics.gain_per_good}\n"
         f"cost_per_bad = {economics.cost_per_bad}\n"
     )

@@ -62,6 +62,10 @@ Leitura: com volume grande, o LightGBM aparece um pouco melhor. Isso não era co
 
 Como o grupo assumido entrou por pouco, o modelo depende da suposição do ADR-0003 de que essas colunas são conhecidas no pedido.
 
+## Decisão
+
+Corte 0,257 (campeão) e 0,273 (desafiante), gravados nas versões. Na seleção o campeão aprova 95,4% e ganha US$ 202 mil sobre aprovar todos; no backtest a posteriori o mesmo corte perde US$ 4,5 milhões. Não usar este corte como evidência de ganho. Ver [ADR-0011](adr/0011-decision-by-profit.md).
+
 ## Mudança de população
 
 Um classificador separa a fatia de seleção das anteriores com AUC 0,785 usando só as features escolhidas (puxado por `dti` e FICO): a população já mudava antes de D0. Com todos os grupos, a separação chega a 1,000, porque os agregados mensais funcionam como relógio. Nenhum deles está no modelo.
@@ -73,6 +77,7 @@ Estado e CEP não entram no modelo, por não ganharem desempenho. Isso reduz o r
 ## Limites
 
 - Treinado e avaliado só com empréstimos aprovados pela plataforma.
+- Os números "em D0" vêm da fatia que também escolheu grupos, calibração e campeão, então são otimistas; a medida independente é o backtest.
 - Discriminação modesta (AUC perto de 0,65): a nota de risco e os juros da própria plataforma ficaram de fora de propósito.
 - Um mercado, de 2007 a 2015.
 - Os rótulos mais recentes de D0 são de safras com 41 meses.
