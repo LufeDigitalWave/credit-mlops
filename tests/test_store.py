@@ -15,6 +15,7 @@ from features.store import (
     materialize,
     online_differences,
     open_store,
+    rebuild,
     register,
     training_frame,
     write_tables,
@@ -67,6 +68,31 @@ def test_join_never_picks_a_row_dated_after_the_decision(store: FeatureStore) ->
     assert result.loc[0, "zip_stats__loan_amnt_mean_12m"] == 1500.0
 
 
+def test_join_returns_nothing_rather_than_a_stale_month(store: FeatureStore) -> None:
+    five_months_after_the_tables_end = decided_at([3], month("2014-06"))
+
+    result = historical_features(store, five_months_after_the_tables_end)
+
+    assert pd.isna(result.loc[0, "zip_stats__loan_amnt_mean_12m"])
+    assert pd.isna(result.loc[0, "zip_stats__known_outcomes"])
+
+
+def test_joining_in_chunks_gives_the_same_rows(store: FeatureStore) -> None:
+    applications, _ = world()
+    entities = entity_frame(applications)
+
+    whole = historical_features(store, entities)
+    chunked = historical_features(store, entities, chunk_rows=2)
+
+    assert len(chunked) == len(applications)
+    pd.testing.assert_frame_equal(
+        chunked.sort_values("loan_id").reset_index(drop=True),
+        whole.sort_values("loan_id").reset_index(drop=True),
+        check_like=True,
+        check_dtype=False,
+    )
+
+
 def test_training_frame_only_keeps_labels_known_on_the_training_date(store: FeatureStore) -> None:
     applications, outcomes = world()
 
@@ -112,3 +138,29 @@ def redis_store(tmp_path: Path) -> Iterator[FeatureStore]:
 @pytest.mark.integration
 def test_redis_online_store_matches_offline(redis_store: FeatureStore) -> None:
     assert_parity(redis_store, month("2013-07"))
+
+
+@pytest.mark.integration
+def test_rebuild_replaces_values_that_a_plain_reload_would_keep(tmp_path: Path) -> None:
+    address = os.environ.get("FEAST_REDIS", "127.0.0.1:6379")
+    online = {"type": "redis", "connection_string": address}
+    project = f"test_{uuid.uuid4().hex[:8]}"
+    store = build_store(tmp_path, online, project)
+    entities = decided_at([6], month("2013-07"))
+    try:
+        materialize(store, month("2013-07"), first_month=month("2010-01"))
+        # A correction upstream: same decision month, different value.
+        applications, outcomes = world()
+        applications.loc[applications["id"] == 6, "loan_amnt"] = 7777.0
+        write_tables(applications, outcomes, HORIZON, tmp_path / "tables")
+
+        materialize(store, month("2013-07"), first_month=month("2010-01"))
+        # Feast's Redis store skips rows whose event timestamp it already holds.
+        assert "application_features__loan_amnt" in online_differences(store, entities)
+
+        store = rebuild(tmp_path, tmp_path / "tables", online, project)
+        materialize(store, month("2013-07"), first_month=month("2010-01"))
+
+        assert online_differences(store, entities) == []
+    finally:
+        store.teardown()  # type: ignore[no-untyped-call]

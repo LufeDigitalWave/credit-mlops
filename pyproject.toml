@@ -5,7 +5,8 @@ description = "End-to-end MLOps pipeline for credit risk (portfolio project)"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "feast[redis]==0.68.0",
+    "feast[duckdb,redis]==0.68.0",
+    "psutil>=6",
     # <3: feast 0.68.0, needed from the next phase, does not accept pandas 3.
     "pandas>=2.3,<3",
     "pyarrow>=17",
@@ -43,7 +44,7 @@ strict = true
 files = ["data", "features", "scripts", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["pyarrow.*", "feast.*"]
+module = ["pyarrow.*", "feast.*", "psutil"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

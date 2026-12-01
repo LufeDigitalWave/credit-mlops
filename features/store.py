@@ -25,6 +25,15 @@ APPLICATION_VIEW = "application_features"
 SEGMENT_VIEWS = {"zip3": "zip_stats", "state": "state_stats", "loan_purpose": "purpose_stats"}
 SERVICE = "credit_risk_v1"
 ENTITY_KEYS = ("loan_id", *SEGMENT_VIEWS)
+CHUNK_ROWS = 50_000
+# One step of the monthly grid plus margin. It keeps a stale month from being served
+# and lets the engine discard old rows inside the join instead of sorting all of them.
+TTL = timedelta(days=40)
+
+
+def _microseconds(frame: pd.DataFrame) -> pd.DataFrame:
+    # DuckDB has no cast for nanosecond timestamps with a time zone.
+    return frame.assign(**{TIMESTAMP: frame[TIMESTAMP].dt.as_unit("us")})
 
 
 def write_tables(
@@ -35,6 +44,7 @@ def write_tables(
     for segment, key in SEGMENTS.items():
         tables[SEGMENT_VIEWS[key]] = segment_features(applications, outcomes, segment, until)
     for name, table in tables.items():
+        table = _microseconds(table)
         table.to_parquet(target / f"{name}.parquet", index=False)
     return {name: len(table) for name, table in tables.items()}
 
@@ -46,7 +56,9 @@ def open_store(work: Path, online: dict[str, str], project: str = "credit_mlops"
         f"registry: {(work / 'registry.db').resolve().as_posix()}",
         "provider: local",
         "offline_store:",
-        "  type: file",
+        # The default file engine merges every monthly row before filtering by date and
+        # does not fit this volume in memory (docs/adr/0008-feature-design.md).
+        "  type: duckdb",
         "online_store:",
         *(
             f"  {key}: {Path(value).as_posix() if key == 'path' else value}"
@@ -65,10 +77,7 @@ def register(store: FeatureStore, tables: Path) -> None:
             path=str((tables / f"{name}.parquet").resolve()),
             timestamp_field=TIMESTAMP,
         )
-        # ttl 0 = no expiry. The monthly grid already carries a fresh row per month.
-        return FeatureView(
-            name=name, entities=[entity], schema=schema, source=source, ttl=timedelta(0)
-        )
+        return FeatureView(name=name, entities=[entity], schema=schema, source=source, ttl=TTL)
 
     loan = Entity(name="loan", join_keys=["loan_id"], value_type=ValueType.INT64)
     segments = {
@@ -85,6 +94,24 @@ def register(store: FeatureStore, tables: Path) -> None:
     store.apply([loan, *segments.values(), *views, service])
 
 
+def rebuild(
+    work: Path, tables: Path, online: dict[str, str], project: str = "credit_mlops"
+) -> FeatureStore:
+    """Register the views over an empty online store.
+
+    Feast's Redis store silently skips a row whose event timestamp is not newer
+    than the stored one, so a correction, a new column or a rewind of the
+    simulated clock would leave stale values behind. Loading from empty makes the
+    online store exactly the state of the date being materialized.
+    """
+    store = open_store(work, online, project)
+    register(store, tables)
+    store.teardown()  # type: ignore[no-untyped-call]
+    store = open_store(work, online, project)
+    register(store, tables)
+    return store
+
+
 def entity_frame(applications: pd.DataFrame) -> pd.DataFrame:
     """Join keys of each application, dated on its decision month."""
     keys = {key: applications[segment].astype("string") for segment, key in SEGMENTS.items()}
@@ -97,14 +124,27 @@ def entity_frame(applications: pd.DataFrame) -> pd.DataFrame:
     ).reset_index(drop=True)
 
 
-def historical_features(store: FeatureStore, entities: pd.DataFrame) -> pd.DataFrame:
-    """Point-in-time join. Entity rows must be unique by (loan_id, event_timestamp)."""
-    job = store.get_historical_features(
-        entity_df=entities,
-        features=store.get_feature_service(SERVICE),
-        full_feature_names=True,
-    )
-    return job.to_df()
+def historical_features(
+    store: FeatureStore, entities: pd.DataFrame, chunk_rows: int = CHUNK_ROWS
+) -> pd.DataFrame:
+    """Point-in-time join. Entity rows must be unique by (loan_id, event_timestamp).
+
+    The engine pairs each entity row with every monthly row of its segments before
+    filtering by date, so the join is done in chunks to keep memory and disk bounded.
+    """
+    if entities.empty:
+        raise ValueError("no applications to join")
+    ordered = _microseconds(entities).sort_values(TIMESTAMP, kind="stable")
+    service = store.get_feature_service(SERVICE)
+    parts = [
+        store.get_historical_features(
+            entity_df=ordered.iloc[start : start + chunk_rows],
+            features=service,
+            full_feature_names=True,
+        ).to_df()
+        for start in range(0, len(ordered), chunk_rows)
+    ]
+    return pd.concat(parts, ignore_index=True)
 
 
 def training_frame(

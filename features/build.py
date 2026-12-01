@@ -19,9 +19,15 @@ DERIVED = ("credit_history_months", "loan_to_income", "fico_mean")
 # Segment columns get a prefix so they do not collide with the join keys.
 APPLICATION_CATEGORICAL = tuple(f"app_{c}" if c in SEGMENTS else c for c in CATEGORICAL_FEATURES)
 SEGMENT_MEANS = ("loan_amnt", "annual_inc", "dti", "fico_mean")
+
+
+def _mean_name(column: str) -> str:
+    return f"{column.removesuffix('_mean')}_mean_12m"
+
+
 SEGMENT_FEATURES = (
     "apps_share_12m",
-    *(f"{c}_mean_12m" for c in SEGMENT_MEANS),
+    *(_mean_name(c) for c in SEGMENT_MEANS),
     "known_outcomes",
     "bad_rate_known",
 )
@@ -84,7 +90,7 @@ def segment_features(
     tables = {"apps_share_12m": size.div(total.where(total > 0), axis=0)}
     for column in SEGMENT_MEANS:
         count = previous_year(grouped[column].count())
-        tables[f"{column}_mean_12m"] = previous_year(grouped[column].sum()) / count.where(count > 0)
+        tables[_mean_name(column)] = previous_year(grouped[column].sum()) / count.where(count > 0)
 
     labelled = outcomes.dropna(subset=["is_bad"]).merge(past[["id", segment]], on="id")
     by_availability = labelled.assign(is_bad=labelled["is_bad"].astype("float64")).groupby(
