@@ -40,7 +40,7 @@ Uma sprint por fase. Cada uma termina com evidência em `docs/changes/`, revisã
 
 ## Entradas já conhecidas para as próximas sprints
 
-- **Sprint 3:** treino com 29 mil linhas; decidir `bad_rate_known` (vazia em 49% a 70% do treino) e `known_outcomes`; comparar com e sem o grupo "assumido" do ADR-0003; medir `zip_code` e `addr_state` como proxy; montar o conjunto golden real; model card.
+- **Sprint 3:** treino com 29 mil linhas; decidir `bad_rate_known` (vazia em 49% a 70% do treino); comparar com e sem o grupo "assumido" do ADR-0003; medir `zip_code` e `addr_state` como proxy; montar o conjunto golden real; model card.
 - **Sprint 5:** imagem da API com `libgomp1`; Prometheus e Grafana no Compose; conferir a data da carga online antes de pontuar; lote lendo do offline.
 - **Sprint 7:** o retreino só vê safras maduras na data simulada, então o cenário "promovido" precisa ser desenhado e medido, não presumido.
 

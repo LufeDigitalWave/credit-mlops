@@ -27,6 +27,6 @@ O dicionário oficial da LendingClub não foi obtido.
 | Grupo | Colunas | Apoio |
 |---|---|---|
 | Confirmado | `loan_amnt`, `annual_inc`, `dti`, `fico_range_low`, `fico_range_high`, `emp_length`, `home_ownership`, `purpose`, `addr_state`, `zip_code` | mantidas como dados do pedido no recorte "granting" do Zenodo 11295916; um espelho do dicionário no CRAN diz que CEP e estado vêm do pedido e que a finalidade é informada pelo tomador |
-| Assumido | `delinq_2yrs`, `earliest_cr_line`, `inq_last_6mths`, `open_acc`, `pub_rec`, `revol_bal`, `revol_util`, `total_acc`, `pub_rec_bankruptcies`, `verification_status`, `application_type` | sem fonte sobre a data de referência |
+| Assumido | `delinq_2yrs`, `earliest_cr_line`, `inq_last_6mths`, `open_acc`, `pub_rec`, `revol_bal`, `revol_util`, `total_acc`, `pub_rec_bankruptcies`, `verification_status`, `application_type`, e a derivada `credit_history_months` (vem de `earliest_cr_line`) | sem fonte sobre a data de referência |
 
 Triagem nos dados (`uv run python -m features.audit`): nenhuma coluna numérica permitida passa de AUC 0,6013 sozinha, enquanto `last_fico_range_high`, atualizada depois da concessão e fora das features, chega a 0,9121. Isso indica que o grupo numérico não foi atualizado com o resultado, mas não prova a data de cada coluna.

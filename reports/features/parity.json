@@ -12,9 +12,9 @@
   "redis_keys": 23658,
   "redis_used_memory_mb": 13.6,
   "seconds": {
-    "build_tables": 40.2,
-    "materialize": 11.5,
-    "parity_check": 1.2
+    "build_tables": 14.6,
+    "materialize": 4.9,
+    "parity_check": 0.6
   },
-  "peak_memory_mb": 2524.1
+  "peak_memory_mb": 2492.2
 }

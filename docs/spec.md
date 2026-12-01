@@ -33,7 +33,7 @@ Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2. As demais são o contrato
 - Agregado histórico só usa pedidos anteriores à data da decisão; agregado com rótulo só usa `label_available_at` menor ou igual à data.
 - Teste automatizado reprova qualquer feature que use dado posterior; uma feature vazada de propósito prova que o teste detecta.
 - Materializando até a data T, o valor offline em T é igual ao online. A carga reconstrói o online do zero.
-- Nenhum valor com mais de 40 dias é devolvido pelo join offline.
+- O join offline não devolve valor de segmento com mais de 40 dias; fatos do pedido não expiram.
 - **Testes:** `tests/test_build.py`, `test_leakage.py`, `test_no_leakage.py`, `test_store.py`.
 
 ## C4. Treino e registro (Fase 3)

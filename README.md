@@ -48,6 +48,7 @@ O detector recalcula cada feature num mundo em que o futuro não aconteceu e em 
 | Verificação nos 1.607.316 pedidos (`features.audit`) | Resultado |
 |---|---|
 | Colunas vazadas nas quatro visões, em 2011-01, 2012-06, 2014-01 e 2016-01 | nenhuma |
+| Tabelas servidas pelo Feast contra o recálculo só com o que era conhecido, nos mesmos meses | nenhuma coluna diferente |
 | Armadilha: taxa de maus com rótulo ainda não maduro | detectada |
 | Armadilha: mês corrente dentro da janela | detectada |
 | Armadilha: target encoding sobre a base toda | detectada |
@@ -65,8 +66,9 @@ Limite: o detector não enxerga informação do futuro que já venha dentro de u
 | Medição | Valor | Comando |
 |---|---|---|
 | Paridade offline e online em 2016-01, 1.000 pedidos | nenhuma coluna diferente | `features.run --as-of 2016-01` |
-| Join do treino em D0, 52.305 linhas | 1,8 s | `features.training --as-of 2016-01` |
-| Join de todos os pedidos, 1.607.316 linhas | 39,8 s, pico de 2.959 MB | `features.training --all` |
+| Join do treino em D0, 52.305 linhas e 41 features | 4,4 s | `features.training --as-of 2016-01` |
+| Join de todos os pedidos, 1.607.316 linhas | 52,5 s, pico de 2.897 MB | `features.training --all` |
+| O mesmo join contra um merge exato em pandas | nenhuma coluna diferente | `features.training --all` |
 
 Tempos de uma única máquina (Windows, 16 threads, 31 GB). Desenho e achados no [ADR-0008](docs/adr/0008-feature-design.md).
 

@@ -16,7 +16,7 @@ O conjunto real congelado nunca entra no treino. Se a fonte mudar, o hash falha 
 |---|---|---|---|
 | Separa bom de mau? | AUC e KS fora do tempo | boosting comparado à regressão logística | pendente |
 | A probabilidade é confiável? | erro de calibração e Brier | antes e depois de calibrar | pendente |
-| Vaza informação? | colunas que mudam no detector por invariância | zero | zero, em 4 meses de corte (`features.audit`) |
+| Vaza informação? | colunas que mudam no detector por invariância | zero | zero nos construtores e nas tabelas servidas, em 4 meses de corte (`features.audit`) |
 | Offline e online concordam? | colunas diferentes numa amostra | zero | zero, 1.000 pedidos em 2016-01 e em 2014-01 |
 | Online e lote concordam? | diferença absoluta máxima de score | até 1e-9 | pendente |
 | Decide bem? | lucro esperado no corte escolhido na validação | medido no backtest | pendente |

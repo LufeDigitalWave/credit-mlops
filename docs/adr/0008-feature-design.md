@@ -15,6 +15,8 @@ O dataset tem uma linha por pedido e nenhum histórico por cliente. O point-in-t
 | `application_features` | `loan_id` | dados do pedido e três derivadas (histórico de crédito em meses, empréstimo sobre renda, FICO médio) |
 | `zip_stats`, `state_stats`, `purpose_stats` | `zip3`, `state`, `loan_purpose` | participação nos pedidos e médias dos 12 meses anteriores; taxa de maus dos resultados já conhecidos |
 
+A contagem de resultados conhecidos (`known_outcomes`) fica na tabela e não é servida: só cresce, e diria a data ao modelo.
+
 Serviço `credit_risk_v1` reúne as quatro.
 
 ### Convenção de mês
@@ -28,10 +30,12 @@ Detector por invariância (`features/leakage.py`): o construtor roda de novo num
 
 ### Store
 - Motor offline DuckDB, join em blocos de 50 mil linhas.
-- TTL de 40 dias em todas as visões.
+- TTL de 40 dias nas visões de segmento. Fatos do pedido não expiram.
 - A carga online do `features.run` reconstrói o Redis do zero.
 
 ## Evidência
+
+As cinco primeiras linhas comparam motores com a primeira versão do serviço (44 features); as duas últimas são do código final (41).
 
 | Medição | Valor |
 |---|---|
@@ -40,7 +44,8 @@ Detector por invariância (`features/leakage.py`): o construtor roda de novo num
 | DuckDB sem TTL, 1,6 milhão sem blocos | interrompido após cerca de 11 minutos, 12,9 GB de pico e 16,4 GB de arquivos temporários |
 | DuckDB com blocos, sem TTL | não terminou em 540 s |
 | DuckDB com blocos e TTL, 52.305 linhas | 1,8 s; idêntico ao motor `file` |
-| DuckDB com blocos e TTL, 1.607.316 linhas | 39,8 s, pico de 2.959 MB, sem temporários |
+| Código final, 52.305 linhas | 4,4 s |
+| Código final, 1.607.316 linhas | 52,5 s, pico de 2.897 MB, sem temporários; igual a um merge exato em pandas nas 41 features |
 
 O código do Feast 0.68 explica os dois ganhos: o join do motor padrão junta todo o histórico da chave antes de filtrar a data, e no DuckDB o TTL entra na condição do join.
 
@@ -54,6 +59,7 @@ O Redis do Feast descarta, sem aviso, linha cujo timestamp não é mais novo que
 - Contagens brutas por segmento: crescem com a plataforma e virariam drift; ficaram as proporções e médias.
 
 ## Consequências
+- O TTL de segmento permite recuar no máximo um mês: se faltar a linha do mês corrente, a anterior ainda serve.
 - O TTL vale no join offline. A leitura online devolve o que foi carregado, mesmo atrasado: o serving (Fase 5) precisa conferir a data da carga.
 - Reconstruir o online serve para um ambiente local; em produção a carga seria incremental e uma mudança de definição pediria nova versão da visão.
 - O detector não vê vazamento que já venha dentro de uma coluna da fonte. Para isso há a triagem por AUC em `features.audit`.
