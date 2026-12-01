@@ -60,4 +60,6 @@ def git_state() -> dict[str, str]:
             check=True,
         ).stdout.strip()
 
-    return {"commit": run("rev-parse", "HEAD"), "dirty": str(bool(run("status", "--porcelain")))}
+    # Generated reports do not change what the code does.
+    changed = run("status", "--porcelain", "--", ".", ":(exclude)reports")
+    return {"commit": run("rev-parse", "HEAD"), "dirty": str(bool(changed))}
