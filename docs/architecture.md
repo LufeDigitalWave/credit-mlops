@@ -1,6 +1,6 @@
 # Arquitetura
 
-Linha cheia: existe até a Fase 6. Linha tracejada: planejado.
+Tudo no diagrama existe até a Fase 7.
 
 ```mermaid
 flowchart LR
@@ -24,8 +24,8 @@ flowchart LR
     mlflow --> batch[scoring em lote]
     api --> prom[Prometheus] --> grafana[Grafana]
     batch --> drift[Evidently + PSI]
-    drift -.->|alerta| prefect[Prefect<br/>retreino e portão]
-    prefect -.-> mlflow
+    drift -->|alerta| prefect[Prefect<br/>retreino e portão]
+    prefect --> mlflow
 ```
 
 ## Componentes e donos do dado
@@ -41,7 +41,8 @@ flowchart LR
 | `serving/` | API, job de lote, paridade e carga | 5 |
 | Prometheus e Grafana | métricas da API e painel | 5 |
 | `monitoring/` | referência, janelas e alertas | 6 |
-| `pipelines/` | flows do Prefect | 7 |
+| `pipelines/` | flow de retreino, portão, promoção e rollback | 7 |
+| Prefect | execuções dos flows | 7 |
 
 ## Fronteiras de confiança
 

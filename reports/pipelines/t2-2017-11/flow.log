@@ -1,0 +1,12 @@
+2026-12-01 11:18:06,734 prefect.flow_runs INFO Beginning flow run 'simple-lemur' for flow 'retrain-on-drift'
+2026-12-01 11:18:06,795 prefect.flow_runs INFO View at http://127.0.0.1:4200/runs/flow-run/3baf7663-6f99-480a-af6d-84c7b09ddcc6
+2026-12-01 11:18:07,491 prefect.task_runs INFO Finished in state Completed()
+2026-12-01 11:18:07,494 prefect.flow_runs INFO drift alert for 2017-11: {'score_psi': 0.100323, 'drifted_features': ['application_features__revol_util']}
+2026-12-01 11:22:19,641 prefect.task_runs INFO candidate trained: lightgbm, version 7
+2026-12-01 11:22:19,645 prefect.task_runs INFO Finished in state Completed()
+2026-12-01 11:22:37,293 prefect.task_runs INFO Finished in state Completed()
+2026-12-01 11:23:30,390 prefect.task_runs INFO Finished in state Completed()
+2026-12-01 11:23:30,393 prefect.flow_runs INFO gate on 2014-03 to 2014-06 (49471 rows): champion v2 AUC 0.6254, candidate v7 AUC 0.6551, gain 0.0297 [0.0260, 0.0339], checks {'auc_gain': True, 'beyond_noise': True, 'calibration': True, 'golden': True}
+2026-12-01 11:23:30,702 prefect.task_runs INFO Finished in state Completed()
+2026-12-01 11:23:30,703 prefect.flow_runs INFO PROMOTED version 7
+2026-12-01 11:23:31,418 prefect.flow_runs INFO Finished in state Completed()

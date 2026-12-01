@@ -2,7 +2,7 @@
 
 Comportamento verificável, por capacidade. Stack e desenho ficam em [architecture.md](architecture.md). Se o rumo mudar, esta spec muda primeiro.
 
-Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 4; C6 na Fase 5; C7 na Fase 6. As demais são o contrato das próximas fases.
+Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 4; C6 na Fase 5; C7 na Fase 6; C8 na Fase 7. C9 e C10 são o contrato das próximas fases.
 
 ## Glossário
 
@@ -72,7 +72,9 @@ Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 
 
 - Alerta dispara retreino só com safras maduras na data simulada.
 - Candidato e champion são comparados nas mesmas métricas e no mesmo conjunto rotulado; promoção só com margem mínima configurável.
-- Dois cenários com seed fixa: um promovido e um recusado. Rollback por comando.
+- Dois cenários escolhidos por data, um recusado e um promovido, com os dados reais. Rollback por comando.
+- O portão usa só rótulos disponíveis na data, em safras fora do treino do candidato.
+- **Testes:** `tests/test_gate.py`.
 
 ## C9. Documentação (Fase 8)
 

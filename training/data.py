@@ -10,6 +10,7 @@ from data.prepare import PROCESSED
 from features.run import FEAST, redis_address
 from features.store import open_store, training_frame
 from training.golden import verified_golden_ids
+from training.split import gate_window
 
 
 @dataclass(frozen=True)
@@ -42,6 +43,13 @@ def load_training_frame(tables: Tables, as_of: pd.Timestamp) -> pd.DataFrame:
     frame = training_frame(store, tables.applications, tables.outcomes, as_of)
     golden = verified_golden_ids(tables.applications, tables.outcomes)
     return assemble(frame, tables.applications, golden)
+
+
+def training_window(
+    tables: Tables, as_of: pd.Timestamp, gate_months: int = 0
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """(training rows, gate rows) as of a date. Training, cutoff and gate all use this."""
+    return gate_window(load_training_frame(tables, as_of), gate_months)
 
 
 def frame_sha256(frame: pd.DataFrame) -> str:

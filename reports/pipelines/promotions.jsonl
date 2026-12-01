@@ -1,0 +1,3 @@
+{"at": "2026-12-01T14:23:30+00:00", "action": "promote", "model": "credit-risk", "from": "2", "to": "7", "reason": "won the gate in t2-2017-11"}
+{"at": "2026-12-01T14:37:13+00:00", "action": "rollback", "model": "credit-risk", "from": "7", "to": "2", "reason": "command"}
+{"at": "2026-12-01T14:38:19+00:00", "action": "promote", "model": "credit-risk", "from": "2", "to": "7", "reason": "restore after the rollback drill"}

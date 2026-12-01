@@ -33,3 +33,11 @@ def make_slices(
     if not slices.fit.any():
         raise ValueError("training window too short: no cohort left to fit on")
     return slices
+
+
+def gate_window(frame: pd.DataFrame, gate_months: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Hold the most recent cohorts out of training, for the promotion gate."""
+    last = frame["issue_d"].max()
+    age = (last.year - frame["issue_d"].dt.year) * 12 + last.month - frame["issue_d"].dt.month
+    held = age < gate_months
+    return frame[~held].reset_index(drop=True), frame[held].reset_index(drop=True)

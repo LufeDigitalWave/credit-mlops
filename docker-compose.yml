@@ -162,6 +162,28 @@ services:
       start_period: 30s
     mem_limit: 1g
 
+  prefect:
+    <<: *defaults
+    image: prefecthq/prefect:3.8.8-python3.12@sha256:57e02b3f63d663e02b06d4127362ea48d92d4b361fbd96c8ba8f01e5702755f4
+    cap_drop: [ALL]
+    command: ["prefect", "server", "start", "--host", "0.0.0.0"]
+    environment:
+      PREFECT_HOME: /data
+      PREFECT_SERVER_ANALYTICS_ENABLED: "false"
+      DO_NOT_TRACK: "true"
+      PREFECT_SERVER_UI_API_URL: http://127.0.0.1:${PREFECT_PORT:-4200}/api
+    volumes:
+      - prefect-data:/data
+    ports:
+      - "127.0.0.1:${PREFECT_PORT:-4200}:4200"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:4200/api/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    mem_limit: 1g
+
 networks:
   default: {}
   # No route to the outside world: only MLflow reaches Postgres.
@@ -174,3 +196,4 @@ volumes:
   mlflow-artifacts:
   prometheus-data:
   grafana-data:
+  prefect-data:

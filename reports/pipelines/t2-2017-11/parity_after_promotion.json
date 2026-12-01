@@ -1,0 +1,14 @@
+{
+  "model_version": "7",
+  "month": "2017-11",
+  "answer_statuses": {
+    "200": 29656
+  },
+  "loans": 29656,
+  "missing_answers": 0,
+  "max_absolute_difference": 5.551115123125783e-17,
+  "different_decisions": 0,
+  "different_versions": 0,
+  "tolerance": 1e-09,
+  "passed": true
+}

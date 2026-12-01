@@ -1,0 +1,31 @@
+{
+  "before": {
+    "model_version": "7",
+    "feature_month": "2017-11",
+    "cutoff": 0.31
+  },
+  "rollback": [
+    0,
+    "champion of credit-risk is now version 2"
+  ],
+  "seconds_to_follow_rollback": 26.2,
+  "after_rollback": {
+    "model_version": "2",
+    "feature_month": "2017-11",
+    "cutoff": 0.257
+  },
+  "second_rollback": [
+    1,
+    "pipelines.promotion.RollbackError: version 2 has no previous champion recorded"
+  ],
+  "restore": [
+    0,
+    "champion of credit-risk is now version 7"
+  ],
+  "seconds_to_follow_promotion": 22.1,
+  "after_restore": {
+    "model_version": "7",
+    "feature_month": "2017-11",
+    "cutoff": 0.31
+  }
+}
