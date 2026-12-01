@@ -71,7 +71,8 @@ def main(arguments: list[str] | None = None) -> int:
         },
     }
     SERVING_REPORTS.mkdir(parents=True, exist_ok=True)
-    (SERVING_REPORTS / "latency.json").write_text(
+    name = f"latency_v{report['model_version']}_{report['month']}.json"
+    (SERVING_REPORTS / name).write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
     print(json.dumps(report, indent=2))

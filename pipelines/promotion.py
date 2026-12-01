@@ -12,7 +12,7 @@ from mlflow import MlflowClient
 
 from data.prepare import ROOT
 from decision.profit import recorded_decision
-from training.registry import CHAMPION, MODEL_NAME, version_of
+from training.registry import CHALLENGER, CHAMPION, MODEL_NAME, version_of
 
 LOG = ROOT.parent / "reports" / "pipelines" / "promotions.jsonl"
 PREVIOUS = "previous_champion"
@@ -40,6 +40,9 @@ def promote(
     if current is not None:
         client.set_model_version_tag(model_name, version, PREVIOUS, current)
     client.set_registered_model_alias(model_name, CHAMPION, version)
+    # A promoted version is no longer challenging anyone.
+    if version_of(client, CHALLENGER, model_name) == version:
+        client.delete_registered_model_alias(model_name, CHALLENGER)
     _append(
         log,
         {

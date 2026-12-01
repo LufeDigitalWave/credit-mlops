@@ -50,7 +50,10 @@ def main(arguments: list[str] | None = None) -> int:
     models = {alias: load(client, alias) for alias in (CHAMPION, CHALLENGER)}
     versions = {alias: model.version for alias, model in models.items()}
     path = REPORTS / f"backtest_{options.as_of}.json"
-    if path.exists() and json.loads(path.read_text(encoding="utf-8"))["versions"] == versions:
+    if path.exists():
+        recorded = json.loads(path.read_text(encoding="utf-8"))["versions"]
+        if recorded != versions:
+            raise SystemExit(f"{path} records versions {recorded}, not {versions}: left untouched")
         print(f"backtest already recorded for versions {versions}: {path}")
         return 0
 

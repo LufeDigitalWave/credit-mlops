@@ -18,6 +18,7 @@ import pandas as pd
 from prefect import flow, task
 from prefect.logging import get_run_logger
 
+from data.evidence import refuse_overwrite
 from data.prepare import ROOT
 from decision import choose
 from decision.profit import profit, recorded_decision
@@ -32,7 +33,6 @@ from training.golden import verified_golden_ids
 from training.registry import (
     CHALLENGER,
     CHAMPION,
-    EXPERIMENT,
     MODEL_NAME,
     connect,
     load,
@@ -40,7 +40,6 @@ from training.registry import (
 )
 
 REPORTS = ROOT.parent / "reports" / "pipelines"
-DEMO_MODEL = "credit-risk-demo"
 
 
 def alert_allows_retraining(alert: dict[str, Any] | None) -> bool:
@@ -73,16 +72,12 @@ def check_alert(model_name: str, as_of: str) -> dict[str, Any] | None:
 
 
 @task
-def train_candidate(
-    as_of: str, scenario: str, model_name: str, fraction: float, gate_months: int
-) -> str:
+def train_candidate(as_of: str, scenario: str, model_name: str, gate_months: int) -> str:
     report = train.run(
         as_of,
         gate_months=gate_months,
         reports=REPORTS / scenario,
         model_name=model_name,
-        experiment=EXPERIMENT if model_name == MODEL_NAME else DEMO_MODEL,
-        sample_fraction=fraction,
     )
     winner = report["candidates"][report["winner"]]
     get_run_logger().info(
@@ -148,34 +143,19 @@ def promote_candidate(model_name: str, candidate: str, scenario: str) -> None:
 
 
 @flow(name="retrain-on-drift")
-def retrain(
-    as_of: str,
-    scenario: str,
-    model_name: str = MODEL_NAME,
-    candidate_fraction: float = 1.0,
-) -> dict[str, Any]:
+def retrain(as_of: str, scenario: str, model_name: str = MODEL_NAME) -> dict[str, Any]:
     logger = get_run_logger()
-    simulated = model_name != MODEL_NAME
     config = GateConfig.from_toml()
     folder = REPORTS / scenario
-    context: dict[str, Any] = {
-        "scenario": scenario,
-        "as_of": as_of,
-        "model": model_name,
-        "simulated": simulated,
-        "candidate_fraction": candidate_fraction,
-    }
-    if simulated:
-        logger.info("SIMULATED scenario on %s: no drift alert is required", model_name)
-    else:
-        alert = check_alert(model_name, as_of)
-        if not alert_allows_retraining(alert):
-            logger.info("no real drift alert for %s: nothing to do", as_of)
-            return _save(folder, {**context, "status": "no_alert"})
-        context["alert"] = {k: (alert or {})[k] for k in ("score_psi", "drifted_features")}
-        logger.info("drift alert for %s: %s", as_of, context["alert"])
+    context: dict[str, Any] = {"scenario": scenario, "as_of": as_of, "model": model_name}
+    alert = check_alert(model_name, as_of)
+    if not alert_allows_retraining(alert):
+        logger.info("no real drift alert for %s: nothing to do", as_of)
+        return _save(folder, {**context, "status": "no_alert"})
+    context["alert"] = {k: (alert or {})[k] for k in ("score_psi", "drifted_features")}
+    logger.info("drift alert for %s: %s", as_of, context["alert"])
 
-    candidate = train_candidate(as_of, scenario, model_name, candidate_fraction, config.gate_months)
+    candidate = train_candidate(as_of, scenario, model_name, config.gate_months)
     record_cutoff(as_of, scenario, model_name, config.gate_months)
     gate = evaluate_gate(as_of, model_name, candidate, config)
     logger.info(
@@ -205,19 +185,16 @@ def retrain(
 def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--as-of", required=True, help="simulated date, YYYY-MM")
-    parser.add_argument("--scenario", required=True, help="folder name under reports/pipelines")
-    parser.add_argument("--model", default=MODEL_NAME, help=f"{DEMO_MODEL} marks it simulated")
-    parser.add_argument("--candidate-fraction", type=float, default=1.0)
+    parser.add_argument("--scenario", required=True, help="new folder under reports/pipelines")
     options = parser.parse_args(arguments)
-    if options.candidate_fraction != 1.0 and options.model == MODEL_NAME:
-        raise SystemExit("a candidate on a sample is only allowed in a simulated model")
+    refuse_overwrite(REPORTS / options.scenario / "decision.json", "choose another --scenario")
     folder = REPORTS / options.scenario
     folder.mkdir(parents=True, exist_ok=True)
     handler = logging.FileHandler(folder / "flow.log", mode="w", encoding="utf-8")
     handler.setFormatter(logging.Formatter("%(asctime)s %(name)s %(levelname)s %(message)s"))
     for name in ("prefect.flow_runs", "prefect.task_runs"):
         logging.getLogger(name).addHandler(handler)
-    result = retrain(options.as_of, options.scenario, options.model, options.candidate_fraction)
+    result = retrain(options.as_of, options.scenario)
     print(json.dumps({"scenario": result["scenario"], "status": result["status"]}))
     return 0
 

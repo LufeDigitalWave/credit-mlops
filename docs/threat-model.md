@@ -19,6 +19,7 @@ Escopo: máquina local, dado público, sem usuário externo.
 | Proxy de característica protegida | `zip_code`, `addr_state` | medir na Sprint 3 e registrar no model card | sem atributo protegido para medir diretamente |
 | Biblioteca enviando telemetria | MLflow, Evidently | desligada antes do import (`data/telemetry.py`), no Compose e no CI; teste cobre | o MLflow rodou com a telemetria padrão ligada nas fases 3 a 5 |
 | Troca de campeão indevida | MLflow, `pipelines` | portão com regra em arquivo, só rótulos da data, corte exigido, trilha e rollback | sem autenticação, quem alcança o MLflow move o alias direto |
+| Prefect sem autenticação, contêiner como root | Compose, porta 4200 | só `127.0.0.1`, sem capacidades Linux, sem escalada de privilégio | quem alcança a porta lê execuções e pode disparar ações pela API do Prefect |
 | Segredo no git | todo o repositório | `.gitignore`, `.env.example`, gitleaks no gate | |
 | Dado pessoal em log | todos | texto livre não é lido; dataset anonimizado | |
 

@@ -144,8 +144,15 @@ def run(
         "cost_per_bad": money.cost_per_bad,
         "models": {},
     }
+    path = reports / f"decision_{as_of}.json"
+    recorded = json.loads(path.read_text(encoding="utf-8"))["models"] if path.exists() else {}
     for alias in aliases:
         model = load(client, alias, model_name)
+        earlier = recorded.get(alias, {}).get("version", model.version)
+        if earlier != model.version and not overwrite:
+            raise SystemExit(
+                f"{path} records version {earlier} as {alias}, not {model.version}: left untouched"
+            )
         scores = model.score(selection)
         choice = choose_cutoff(bad, scores, money)
         record(client, model.version, choice, money, as_of, model_name, overwrite)
@@ -157,7 +164,6 @@ def run(
             chart,
         )
         report["models"][alias] = {"version": model.version, **choice}
-    path = reports / f"decision_{as_of}.json"
     path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     return report
 

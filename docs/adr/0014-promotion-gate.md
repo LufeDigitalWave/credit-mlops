@@ -41,3 +41,7 @@ Rodam nessa ordem no registro real, e o desfecho é relatado como sair. A campe�
 - O portão compara em safras com pelo menos 41 meses: mede o passado maduro, não a população do mês do alerta.
 - Uma única fatia de 4 safras; ganho pequeno pode não passar mesmo sendo real.
 - O portão roda por comando; não há agendamento.
+
+## Depois da execução (01/12/2026)
+
+T1 foi recusado e T2 promovido com os dados reais, então o cenário simulado não foi necessário. O código dele (modelo `credit-risk-demo` e treino em amostra), que nunca tinha rodado, foi removido.

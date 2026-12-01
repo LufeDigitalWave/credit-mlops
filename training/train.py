@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 from data.download import LOCK
+from data.evidence import refuse_overwrite
 from data.prepare import ROOT
 from training.data import Tables, frame_sha256, git_state, read_tables, training_window
 from training.features import columns_for
@@ -121,15 +122,12 @@ def run(
     reports: Path = REPORTS,
     model_name: str = MODEL_NAME,
     experiment: str = EXPERIMENT,
-    sample_fraction: float = 1.0,
 ) -> dict[str, Any]:
-    """`sample_fraction` below 1 makes a deliberately weak model for simulated scenarios."""
+    report_path = reports / f"train_{as_of_text}.json"
+    refuse_overwrite(report_path, "the model card cites it; pass another report folder")
     as_of = pd.Timestamp(f"{as_of_text}-01")
     tables = tables or read_tables()
     frame, _ = training_window(tables, as_of, gate_months)
-    if sample_fraction < 1:
-        sampled = frame.sample(frac=sample_fraction, random_state=SEED)
-        frame = sampled.sort_values("loan_id", ignore_index=True)
     slices = make_slices(frame["issue_d"])
     labels = frame["is_bad"]
     reports.mkdir(parents=True, exist_ok=True)
@@ -170,7 +168,6 @@ def run(
     report: dict[str, Any] = {
         "as_of": as_of_text,
         "gate_months": gate_months,
-        "sample_fraction": sample_fraction,
         "seed": SEED,
         "source_sha256": json.loads(LOCK.read_text(encoding="utf-8"))["sha256"],
         "frame_sha256": frame_sha256(frame),
@@ -197,8 +194,7 @@ def run(
         "adversarial_validation": adversarial,
     }
     register(report, candidates, frame[slices.selection], columns, model_name, experiment)
-    path = reports / f"train_{as_of_text}.json"
-    path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     return report
 
 
@@ -269,8 +265,9 @@ def register(
 def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--as-of", required=True, help="training date, YYYY-MM")
+    parser.add_argument("--reports", type=Path, default=REPORTS, help="report folder")
     options = parser.parse_args(arguments)
-    report = run(options.as_of)
+    report = run(options.as_of, reports=options.reports)
     print(
         json.dumps(
             {

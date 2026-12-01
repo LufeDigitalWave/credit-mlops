@@ -11,6 +11,7 @@ import pytest
 from mlflow.exceptions import MlflowException
 from mlflow.protos.databricks_pb2 import RESOURCE_DOES_NOT_EXIST
 
+from data.evidence import refuse_overwrite
 from pipelines.gate import GateConfig, compare
 from pipelines.promotion import RollbackError, promote, rollback
 from pipelines.retrain import alert_allows_retraining
@@ -103,13 +104,20 @@ def test_only_a_real_alert_starts_a_retraining(alert: Any, allowed: bool) -> Non
 
 class Registry:
     def __init__(self, champion: str) -> None:
-        self.alias = champion
+        self.aliases = {"champion": champion}
         self.tags: dict[str, dict[str, str]] = {}
 
+    @property
+    def alias(self) -> str:
+        return self.aliases["champion"]
+
     def get_model_version_by_alias(self, name: str, alias: str) -> Any:
-        if not self.alias:
+        if not self.aliases.get(alias):
             raise MlflowException("no alias", RESOURCE_DOES_NOT_EXIST)
-        return SimpleNamespace(version=self.alias)
+        return SimpleNamespace(version=self.aliases[alias])
+
+    def delete_registered_model_alias(self, name: str, alias: str) -> None:
+        del self.aliases[alias]
 
     def get_model_version(self, name: str, version: str) -> Any:
         return SimpleNamespace(tags=dict(self.tags.get(version, {})))
@@ -118,7 +126,7 @@ class Registry:
         self.tags.setdefault(version, {})[key] = value
 
     def set_registered_model_alias(self, name: str, alias: str, version: str) -> None:
-        self.alias = version
+        self.aliases[alias] = version
 
 
 def tagged(registry: Registry, version: str) -> None:
@@ -168,3 +176,23 @@ def test_rollback_without_a_previous_champion_is_refused_and_so_is_a_repeat(
     with pytest.raises(RollbackError):
         rollback(registry, "m", log)  # type: ignore[arg-type]
     assert registry.alias == "2"
+
+
+def test_a_promoted_version_stops_being_the_challenger(tmp_path: Path) -> None:
+    registry = Registry("2")
+    registry.aliases["challenger"] = "5"
+    tagged(registry, "5")
+
+    promote(registry, "5", "m", "r", tmp_path / "log")  # type: ignore[arg-type]
+
+    assert registry.aliases == {"champion": "5"}
+
+
+def test_evidence_of_an_earlier_run_is_not_overwritten(tmp_path: Path) -> None:
+    report = tmp_path / "decision.json"
+    refuse_overwrite(report, "pick another name")
+
+    report.write_text("{}", encoding="utf-8")
+
+    with pytest.raises(SystemExit, match="earlier run"):
+        refuse_overwrite(report, "pick another name")
