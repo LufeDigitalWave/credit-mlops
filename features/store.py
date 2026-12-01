@@ -52,11 +52,16 @@ def write_tables(
     return {name: len(table) for name, table in tables.items()}
 
 
-def open_store(work: Path, online: dict[str, str], project: str = "credit_mlops") -> FeatureStore:
+def open_store(
+    work: Path,
+    online: dict[str, str],
+    project: str = "credit_mlops",
+    registry: Path | None = None,
+) -> FeatureStore:
     work.mkdir(parents=True, exist_ok=True)
     lines = [
         f"project: {project}",
-        f"registry: {(work / 'registry.db').resolve().as_posix()}",
+        f"registry: {(registry or work / 'registry.db').resolve().as_posix()}",
         "provider: local",
         "offline_store:",
         # The default file engine merges every monthly row before filtering by date and
