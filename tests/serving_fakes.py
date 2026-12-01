@@ -13,7 +13,7 @@ COLUMNS = ["application_features__dti", "application_features__emp_length"]
 class _Model:
     """Probability of default is dti / 100; a missing dti scores 0.5."""
 
-    def predict(self, frame: pd.DataFrame) -> np.ndarray:
+    def predict_proba(self, frame: pd.DataFrame) -> np.ndarray:
         bad = frame["application_features__dti"].fillna(50.0).to_numpy() / 100
         return np.column_stack([1 - bad, bad])
 

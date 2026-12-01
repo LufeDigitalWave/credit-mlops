@@ -52,3 +52,21 @@ def test_a_different_cutoff_needs_an_explicit_overwrite() -> None:
 
     record(registry, "2", {"cutoff": 0.30}, MONEY, "2016-01", overwrite=True)  # type: ignore[arg-type]
     assert registry.tags["decision_cutoff"] == "0.3"
+
+
+@pytest.mark.parametrize("cutoff", ["nan", "inf", "-0.01", "1.01"])
+def test_a_cutoff_outside_probabilities_is_refused(cutoff: str) -> None:
+    tags = {
+        "decision_cutoff": cutoff,
+        "decision_gain_per_good": "100",
+        "decision_cost_per_bad": "300",
+    }
+
+    with pytest.raises(ValueError, match="cutoff"):
+        recorded_decision(tags)
+
+
+@pytest.mark.parametrize(("gain", "cost"), [(float("inf"), 300.0), (100.0, float("inf"))])
+def test_infinite_economics_are_refused(gain: float, cost: float) -> None:
+    with pytest.raises(ValueError, match="positive"):
+        Economics(gain, cost)

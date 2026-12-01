@@ -1,0 +1,47 @@
+"""Who can reach whom in the local stack (docs/threat-model.md)."""
+
+from typing import Any
+
+import pytest
+
+from data.prepare import ROOT
+
+yaml = pytest.importorskip("yaml")  # installed with MLflow
+SERVICES: dict[str, Any] = yaml.safe_load(
+    (ROOT.parent / "docker-compose.yml").read_text(encoding="utf-8")
+)["services"]
+
+
+def networks(service: str) -> set[str]:
+    return set(SERVICES[service].get("networks", ["default"]))
+
+
+@pytest.mark.parametrize("other", ["postgres", "redis", "mlflow", "api", "prometheus", "grafana"])
+def test_prefect_shares_no_network_with_any_other_service(other: str) -> None:
+    assert not networks("prefect") & networks(other)
+
+
+@pytest.mark.parametrize("viewer", ["prometheus", "grafana"])
+@pytest.mark.parametrize("target", ["postgres", "redis", "mlflow"])
+def test_dashboards_cannot_reach_the_registry_or_the_store(viewer: str, target: str) -> None:
+    assert not networks(viewer) & networks(target)
+
+
+def test_prometheus_still_reaches_the_api_and_the_api_its_dependencies() -> None:
+    assert networks("prometheus") & networks("api")
+    assert networks("grafana") & networks("prometheus")
+    assert networks("api") & networks("redis") & networks("mlflow")
+
+
+def test_the_prefect_api_is_closed_to_other_web_pages() -> None:
+    environment = SERVICES["prefect"]["environment"]
+
+    assert "*" not in environment["PREFECT_SERVER_API_CORS_ALLOWED_ORIGINS"]
+    assert environment["PREFECT_SERVER_API_CSRF_PROTECTION_ENABLED"] == "true"
+
+
+def test_every_published_port_stays_on_this_machine() -> None:
+    published = [port for service in SERVICES.values() for port in service.get("ports", [])]
+
+    assert published
+    assert all(port.startswith("127.0.0.1:") for port in published)

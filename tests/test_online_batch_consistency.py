@@ -1,9 +1,7 @@
 """The same application gets the same score online and in batch, through a real pipeline."""
 
 from pathlib import Path
-from typing import Any
 
-import numpy as np
 import pandas as pd
 
 from decision.profit import Economics
@@ -18,17 +16,6 @@ from training.model import calibrate, fit_logistic
 from training.registry import LoadedModel
 
 
-class _ProbabilityModel:
-    """What the registry returns: predict gives both class probabilities."""
-
-    def __init__(self, model: Any) -> None:
-        self._model = model
-
-    def predict(self, frame: pd.DataFrame) -> np.ndarray:
-        result: np.ndarray = self._model.predict_proba(frame)
-        return result
-
-
 def real_decider() -> Decider:
     # Application and segment columns, so both online lookup steps are exercised.
     columns = columns_for(["assumed", "geography", "purpose_trends"])
@@ -37,7 +24,7 @@ def real_decider() -> Decider:
         frame.iloc[:300], labels.iloc[:300], frame.iloc[300:400], labels.iloc[300:400], columns
     )
     calibrated = calibrate(model, frame.iloc[400:], labels.iloc[400:], columns, "sigmoid")
-    loaded = LoadedModel("1", columns, {}, _ProbabilityModel(calibrated))
+    loaded = LoadedModel("1", columns, {}, calibrated)
     return Decider(loaded, 0.3, Economics(1.0, 4.0))
 
 
