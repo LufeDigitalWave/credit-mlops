@@ -5,7 +5,7 @@
 | Conjunto | Conteúdo | Versionado | Usado em | Status |
 |---|---|---|---|---|
 | Sintético | linhas feitas à mão com o resultado calculado por uma pessoa: split e maturidade, vazamento, lucro | inteiro no git, dentro dos testes | todo `pytest` | split e features prontos (`tests/test_prepare.py`, `tests/world.py`) |
-| Real congelado | 500 pedidos da fatia de seleção e 500 de safras maduras do `gap`, seed 42 | `reports/golden/manifest.json`; as linhas ficam fora do git | paridade online/lote, regressão do portão de promoção; nunca em ajuste ou escolha | pronto (`training.golden`) |
+| Real congelado | 500 pedidos da fatia de seleção e 500 de safras maduras do `gap`, seed 42 | `reports/golden/manifest.json`; as linhas ficam fora do git | regressão de score por versão no lote e portão de promoção; nunca em ajuste ou escolha | pronto (`training.golden`) |
 | LLM | motivos de score com as afirmações que a explicação pode e não pode fazer | inteiro no git | Fase 9 | Sprint 9 |
 
 O conjunto real congelado nunca entra no treino. Se a fonte mudar, o hash falha antes de qualquer métrica.
@@ -18,9 +18,9 @@ O conjunto real congelado nunca entra no treino. Se a fonte mudar, o hash falha 
 | A probabilidade é confiável? | erro de calibração e Brier | antes e depois de calibrar | D0: 0,0234 para 0,0125 (logística); backtest: 0,0086 |
 | Vaza informação? | colunas que mudam no detector por invariância | zero | zero nos construtores e nas tabelas servidas, em 4 meses de corte (`features.audit`) |
 | Offline e online concordam? | colunas diferentes numa amostra | zero | zero, 1.000 pedidos em 2016-01 e em 2014-01 |
-| Online e lote concordam? | diferença absoluta máxima de score | até 1e-9 | pendente |
+| Online e lote concordam? | diferença absoluta máxima de score no mês servido | até 1e-9, sem resposta faltando | 2,2e-16 em 22.675 pedidos |
 | Decide bem? | lucro no corte escolhido contra aprovar todos | medido no backtest | seleção: +US$ 202 mil; backtest: **-US$ 4,5 milhões** |
-| Responde rápido? | p50 e p95 | registrar, sem meta inventada | pendente |
+| Responde rápido? | p50 e p95 | registrar, sem meta inventada | 1 por vez: 24,7 e 44,5 ms |
 | Drift é detectado? | alerta com e sem injeção | sem falso alerta na janela da referência; alerta com injeção | pendente |
 | Vale trocar de modelo? | ganho do candidato no mesmo conjunto | margem mínima configurável, definida na Sprint 7 | pendente |
 

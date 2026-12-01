@@ -8,7 +8,7 @@ Uma sprint por fase, em sequência (ADR-0009). Cada uma termina com evidência e
 | 2 | POC | Features sem vazamento | teste de vazamento detecta a feature armadilha; offline igual ao online | concluída |
 | 3 | POC | Treino e registro | um comando treina e registra; execuções comparáveis no MLflow | concluída |
 | 4 | MVP | Decisão por lucro | curva em `reports/`; teste com caso à mão | concluída |
-| 5 | MVP | Serving | paridade online/lote no golden; entrada inválida recusada; p50 e p95 | não iniciada |
+| 5 | MVP | Serving | paridade online/lote no mês servido; entrada inválida recusada; p50 e p95 | concluída |
 | 6 | Operação | Drift | sem drift não alerta; injetado alerta e o HTML aponta as features | não iniciada |
 | 7 | Operação | Retreino | um promovido e um recusado, com seed e logs; rollback | não iniciada |
 | 8 | Release 1.0 | Documentação | README, diagrama, post-mortem, lista de imagens | não iniciada |
@@ -42,10 +42,10 @@ Uma sprint por fase, em sequência (ADR-0009). Cada uma termina com evidência e
 
 - **Sprint 7:** o LightGBM ficou 0,0035 acima da logística no backtest; é o candidato natural quando houver mais safras maduras. Cada versão nova precisa do próprio corte antes de ser promovida.
 - **Extensão possível:** lucro por valor emprestado e juros no lugar de valores fixos por empréstimo; o resultado do corte indica que essa simplificação pesa.
-- **Sprint 5:** imagem da API com `libgomp1`; Prometheus e Grafana no Compose; conferir a data da carga online antes de pontuar; lote lendo do offline.
+- **Extensão possível:** vários processos na API, com métricas em modo multiprocesso, se a vazão importar.
 - **Sprint 7:** o retreino só vê safras maduras na data simulada, então o cenário "promovido" precisa ser desenhado e medido, não presumido.
 
 ## Dívida e pendências
 
 - Sem remoto: o CI nunca rodou e o repositório só existe neste disco.
-- ADRs 0003, 0004, 0007, 0008, 0010 e 0011 aguardam revisão do Luiz.
+- ADRs 0003, 0004, 0007, 0008, 0010, 0011 e 0012 aguardam revisão do Luiz.

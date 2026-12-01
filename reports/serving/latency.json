@@ -1,0 +1,39 @@
+{
+  "model_version": "2",
+  "month": "2016-01",
+  "conditions": {
+    "client": "same machine as the containers, new connection per request",
+    "api": "one uvicorn process in a container",
+    "host": "Windows 11, 16 logical CPUs",
+    "warmup_requests": 100
+  },
+  "concurrency": {
+    "1": {
+      "requests": 2000,
+      "errors": 0,
+      "p50_ms": 24.71,
+      "p95_ms": 44.53,
+      "p99_ms": 57.91,
+      "max_ms": 259.85,
+      "requests_per_second": 37.1
+    },
+    "8": {
+      "requests": 2000,
+      "errors": 0,
+      "p50_ms": 145.18,
+      "p95_ms": 218.73,
+      "p99_ms": 336.84,
+      "max_ms": 429.75,
+      "requests_per_second": 53.2
+    },
+    "32": {
+      "requests": 2000,
+      "errors": 0,
+      "p50_ms": 552.76,
+      "p95_ms": 751.95,
+      "p99_ms": 822.21,
+      "max_ms": 910.55,
+      "requests_per_second": 56.6
+    }
+  }
+}

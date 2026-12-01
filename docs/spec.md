@@ -2,7 +2,7 @@
 
 Comportamento verificável, por capacidade. Stack e desenho ficam em [architecture.md](architecture.md). Se o rumo mudar, esta spec muda primeiro.
 
-Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 4. As demais são o contrato das próximas fases.
+Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 4; C6 na Fase 5. As demais são o contrato das próximas fases.
 
 ## Glossário
 
@@ -54,9 +54,11 @@ Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 
 ## C6. Serving online e em lote (Fase 5)
 
 - API recebe o id do **pedido** (o dataset não tem id de cliente), busca features no online store e devolve probabilidade, decisão e versão do modelo.
-- Entrada inválida é recusada; há healthcheck e métricas.
-- Online e lote dão o mesmo score no conjunto golden.
+- Entrada inválida é recusada (422, 411, 413); há `/health`, `/ready` e métricas.
+- Pedido fora do mês carregado: 404. Sem modelo ou sem carga: 503.
+- Online e lote dão o mesmo score para o mesmo pedido, conferido em todo o mês carregado. O conjunto golden (2012 a 2015) não cabe na carga e fica como regressão do lote.
 - Relatório de latência com p50 e p95.
+- **Testes:** `tests/test_serving_app.py`, `test_serving_core.py`, `test_serving_startup.py`, `test_online_lookup.py`, `test_online_batch_consistency.py`, `test_batch_and_parity.py`.
 
 ## C7. Drift (Fase 6)
 

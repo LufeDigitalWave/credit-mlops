@@ -6,7 +6,7 @@ Projeto de portfólio. **Não serve para decidir crédito de ninguém.**
 
 ## Estado
 
-Fase 4 de 8 (mais uma extensão com LLM local). Prontos: base, dados com split temporal, serviços, feature store sem vazamento, treino, registro e decisão por lucro. Todo o resto está **pendente**. Detalhe em [docs/backlog.md](docs/backlog.md).
+Fase 5 de 8 (mais uma extensão com LLM local). Prontos: base, dados com split temporal, feature store sem vazamento, treino, registro, decisão por lucro e serving online e em lote. Todo o resto está **pendente**. Detalhe em [docs/backlog.md](docs/backlog.md).
 
 ## Como rodar
 
@@ -16,19 +16,28 @@ Requisitos: Docker com Compose, [uv](https://docs.astral.sh/uv/) e gitleaks. Pyt
 uv sync
 uv run python -m data.download      # ~393 MB, sem conta no Kaggle
 uv run python -m data.prepare
-docker compose up -d --wait
+docker compose up -d --build --wait                  # Postgres, Redis, MLflow, API, Prometheus, Grafana
 uv run python -m scripts.smoke_services
-uv run python -m features.run --as-of 2016-01       # features, Redis e paridade
-uv run python -m features.training --as-of 2016-01  # point-in-time join do treino
-uv run python -m features.audit                     # prova contra vazamento
-uv run python -m training.train --as-of 2016-01     # treina, calibra e registra no MLflow
-uv run python -m training.backtest --as-of 2016-01  # backtest a posteriori, uma vez
-uv run python -m decision.choose --as-of 2016-01    # corte por lucro e curva
+uv run python -m features.run --as-of 2016-01        # features, Redis e paridade
+uv run python -m features.training --as-of 2016-01   # point-in-time join do treino
+uv run python -m features.audit                      # prova contra vazamento
+uv run python -m training.golden                     # confere o conjunto golden
+uv run python -m training.train --as-of 2016-01      # treina, calibra e registra no MLflow
+uv run python -m training.backtest --as-of 2016-01   # backtest a posteriori, uma vez
+uv run python -m decision.choose --as-of 2016-01     # corte por lucro e curva
 uv run python -m decision.backtest --as-of 2016-01
+curl --retry 20 --retry-delay 3 --retry-all-errors -sf http://127.0.0.1:8000/ready
+uv run python -m serving.batch.score                 # pontua a produção inteira
+uv run python -m serving.parity                      # API contra o lote, mês carregado
+uv run python -m serving.loadtest
 uv run python -m scripts.verify
 ```
 
-MLflow em http://127.0.0.1:5000. Portas e senha locais podem ser trocadas copiando `.env.example` para `.env`.
+A API sobe antes de haver dados e modelo; ela só responde `200` em `/ready` depois de `features.run` e do primeiro treino com corte.
+
+Endereços locais: API http://127.0.0.1:8000/docs · MLflow http://127.0.0.1:5000 · Grafana http://127.0.0.1:3000 (somente leitura) · Prometheus http://127.0.0.1:9090.
+
+Portas e senha local do Postgres podem ser trocadas copiando `.env.example` para `.env`.
 
 ## Dados
 
@@ -110,11 +119,33 @@ Sensibilidade na seleção, mudando só o custo do mau pagador:
 | 2x | 0,157 | 0,148 | 60,6% | 3.245 mil |
 | 3x | 0,110 | 0,096 | 25,1% | 9.820 mil |
 
+## Serving
+
+```bash
+curl -s -H 'Content-Type: application/json' -d '{"loan_id": 70600297}' http://127.0.0.1:8000/v1/score
+```
+
+| Medição | Valor | Comando |
+|---|---|---|
+| API contra o lote, todos os 22.675 pedidos de 2016-01 | diferença máxima 2,2e-16; nenhuma decisão diferente | `serving.parity` |
+| Lote em 2016-01 a 2018-12 | 988.585 pedidos, 94,1% aprovados | `serving.batch.score` |
+
+Latência medida por `serving.loadtest` (modelo versão 2, um processo uvicorn em contêiner, cliente na mesma máquina, conexão nova por requisição, Windows 11, 16 CPUs lógicas):
+
+| Requisições simultâneas | p50 (ms) | p95 (ms) | p99 (ms) | Requisições/s | Erros |
+|---|---|---|---|---|---|
+| 1 | 24,7 | 44,5 | 57,9 | 37,1 | 0 |
+| 8 | 145,2 | 218,7 | 336,8 | 53,2 | 0 |
+| 32 | 552,8 | 752,0 | 822,2 | 56,6 | 0 |
+
+Com 1 requisição por vez a tabela mostra a latência; com 8 e 32 mostra fila: há um só processo, e a vazão para perto de 55 requisições por segundo. Nenhuma meta foi definida.
+
+Pedido que não está no mês carregado devolve `404`, sem probabilidade. Detalhes no [ADR-0012](docs/adr/0012-serving.md).
+
 ## Resultados
 
 | Item | Valor |
 |---|---|
-| Latência p50 e p95 | pendente |
 | História do drift | pendente |
 
 ## Real e simulado
@@ -131,5 +162,5 @@ Sensibilidade na seleção, mudando só o custo do mau pagador:
 - Só há resultado de empréstimos aprovados.
 - Um mercado, uma plataforma, dados até 2018.
 - Sem repositório remoto: o workflow de CI está escrito e nunca rodou.
-- MLflow e Redis sem autenticação, acessíveis só na própria máquina.
+- API, MLflow, Redis e Prometheus sem autenticação, e Grafana com leitura anônima: acessíveis só na própria máquina.
 - O prazo de validade das features vale no join offline; a leitura online devolve o que foi carregado.
