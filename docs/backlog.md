@@ -4,8 +4,8 @@ Uma sprint por fase. Cada uma termina com evidência em `docs/changes/`, revisã
 
 | Sprint | Marco | Fase | Pronto quando | Status |
 |---|---|---|---|---|
-| 1 | POC | Base e dados | gates verdes, serviços saudáveis, contagem por período | aguardando aceite |
-| 2 | POC | Features sem vazamento | teste de vazamento detecta a feature armadilha; offline igual ao online | não iniciada |
+| 1 | POC | Base e dados | gates verdes, serviços saudáveis, contagem por período | concluída |
+| 2 | POC | Features sem vazamento | teste de vazamento detecta a feature armadilha; offline igual ao online | aguardando aceite |
 | 3 | POC | Treino e registro | um comando treina e registra; execuções comparáveis no MLflow | não iniciada |
 | 4 | MVP | Decisão por lucro | curva em `reports/`; teste com caso à mão | não iniciada |
 | 5 | MVP | Serving | paridade online/lote no golden; entrada inválida recusada; p50 e p95 | não iniciada |
@@ -26,14 +26,25 @@ Uma sprint por fase. Cada uma termina com evidência em `docs/changes/`, revisã
 | 1.6 | Gate local e workflow de CI | `scripts/verify.py`, `.github/workflows/ci.yml` (não executado) |
 | 1.7 | Pacote de documentos | `docs/`, `AGENTS.md` |
 
+## Sprint 2
+
+| Task | Entrega | Prova |
+|---|---|---|
+| 2.1 | Data de referência das colunas e `mort_acc` | ADR-0003 |
+| 2.2 | Visões, entidades e convenção de mês | ADR-0008 |
+| 2.3 | Agregados com e sem rótulo | `tests/test_build.py` |
+| 2.4 | Detector e armadilhas | `tests/test_no_leakage.py`, `features.audit` |
+| 2.5 | Registro, join de treino e carga no Redis | `features.run`, `features.training` |
+| 2.6 | Paridade offline e online | `tests/test_store.py`, `reports/features/parity.json` |
+| 2.7 | Custo do join em volume real | ADR-0008 |
+
 ## Entradas já conhecidas para as próximas sprints
 
-- **Sprint 2:** decidir `mort_acc` (vazio no treino); conferir no dicionário de dados se os atributos de birô são da data do pedido; agregados por `zip_code`, estado e finalidade com e sem rótulo; repetir a paridade como teste.
-- **Sprint 3:** treino com 29 mil linhas; medir efeito de `zip_code` e `addr_state` como proxy; model card.
-- **Sprint 5:** imagem da API com `libgomp1`; Prometheus e Grafana no Compose.
+- **Sprint 3:** treino com 29 mil linhas; decidir `bad_rate_known` (vazia em 49% a 70% do treino); comparar com e sem o grupo "assumido" do ADR-0003; medir `zip_code` e `addr_state` como proxy; montar o conjunto golden real; model card.
+- **Sprint 5:** imagem da API com `libgomp1`; Prometheus e Grafana no Compose; conferir a data da carga online antes de pontuar; lote lendo do offline.
 - **Sprint 7:** o retreino só vê safras maduras na data simulada, então o cenário "promovido" precisa ser desenhado e medido, não presumido.
 
 ## Dívida e pendências
 
 - Sem remoto: o CI nunca rodou e o repositório só existe neste disco.
-- Datas do split e ADRs 0003, 0004 e 0007 aguardam revisão do Luiz.
+- ADRs 0003, 0004, 0007 e 0008 aguardam revisão do Luiz.

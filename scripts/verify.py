@@ -7,7 +7,21 @@ STEPS: list[tuple[str, list[str]]] = [
     ("lint", ["uv", "run", "ruff", "check", "."]),
     ("format", ["uv", "run", "ruff", "format", "--check", "."]),
     ("types", ["uv", "run", "mypy"]),
-    ("tests", ["uv", "run", "pytest", "-q", "--cov=data", "--cov=scripts", "--cov-report=term"]),
+    (
+        "tests",
+        [
+            "uv",
+            "run",
+            "pytest",
+            "-q",
+            "--cov=data",
+            "--cov=features",
+            "--cov=scripts",
+            "--cov-report=term",
+        ],
+    ),
+    # Needs `docker compose up -d --wait`; an unreachable Redis fails the gate on purpose.
+    ("integration", ["uv", "run", "pytest", "-q", "-m", "integration"]),
     ("audit-app", ["uv", "run", "pip-audit"]),
     (
         "audit-mlflow-image",

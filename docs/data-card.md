@@ -39,6 +39,17 @@ Contagens por período: [ADR-0002](adr/0002-temporal-split-label-maturity.md) e 
 | `pub_rec_bankruptcies` | 2,40% | 0% | 0% | 0% |
 | `emp_length` | 2,78% | 3,73% | 6,09% | 8,11% |
 
+## Cobertura das features por período
+
+Medida por `uv run python -m features.training --all` (`reports/features/join_all.json`). Parcela vazia:
+
+| Feature | train | validation | gap | production |
+|---|---|---|---|---|
+| `zip_stats__bad_rate_known` | 70,43% | 11,70% | 1,76% | 0,68% |
+| `state_stats__bad_rate_known` | 54,55% | 0% | 0,06% | 0,22% |
+| `purpose_stats__bad_rate_known` | 48,74% | 0,03% | 0% | 0% |
+| `zip_stats__loan_amnt_mean_12m` (e demais médias por CEP) | 3,99% | 0,23% | 0,06% | 0,01% |
+
 ## Privacidade
 
 Sem nome, documento ou contato. `zip_code` vem truncado em três dígitos. Texto livre (`desc`, `title`, `emp_title`) e `url` não são lidos pelo preparo.

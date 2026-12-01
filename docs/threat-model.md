@@ -10,7 +10,8 @@ Escopo: máquina local, dado público, sem usuário externo.
 | MLflow e Redis sem autenticação | Compose | acesso só local; MLflow recusa `Host` estranho | quem tiver shell na máquina altera modelo e features |
 | Senha padrão do Postgres | `docker-compose.yml` | só vale na rede interna; substituível por `.env` | não usar este Compose fora da máquina local |
 | Modelo serializado malicioso (Fase 3 em diante) | MLflow | carregar apenas artefato gerado por este projeto | pickle executa código; revisar na Sprint 5 |
-| Vazamento temporal | features | allowlist, arquivos separados, `label_available_at`, testes | atributos de birô não conferidos no dicionário |
+| Vazamento temporal | features | allowlist, arquivos separados, `label_available_at`, detector por invariância | vazamento dentro da própria fonte; grupo "assumido" do ADR-0003 |
+| Valor velho servido sem erro | Redis | carga reconstruída do zero; paridade; TTL no join offline | a leitura online não aplica o TTL; conferir a data da carga na Fase 5 |
 | Proxy de característica protegida | `zip_code`, `addr_state` | medir na Sprint 3 e registrar no model card | sem atributo protegido para medir diretamente |
 | Segredo no git | todo o repositório | `.gitignore`, `.env.example`, gitleaks no gate | |
 | Dado pessoal em log | todos | texto livre não é lido; dataset anonimizado | revisar logs da API na Sprint 5 |

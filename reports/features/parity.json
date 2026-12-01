@@ -1,0 +1,20 @@
+{
+  "as_of": "2016-01",
+  "table_rows": {
+    "application_features": 1607316,
+    "zip_stats": 104399,
+    "state_stats": 6710,
+    "purpose_stats": 1894
+  },
+  "applications_decided_that_month": 22675,
+  "applications_checked": 1000,
+  "different_columns": [],
+  "redis_keys": 23658,
+  "redis_used_memory_mb": 13.6,
+  "seconds": {
+    "build_tables": 14.6,
+    "materialize": 4.9,
+    "parity_check": 0.6
+  },
+  "peak_memory_mb": 2492.2
+}

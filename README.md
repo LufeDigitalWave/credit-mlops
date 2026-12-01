@@ -6,7 +6,7 @@ Projeto de portfólio. **Não serve para decidir crédito de ninguém.**
 
 ## Estado
 
-Fase 1 de 8 (mais uma extensão com LLM local). Pronto: base, dados com split temporal e serviços. Todo o resto está **pendente**. Detalhe em [docs/backlog.md](docs/backlog.md).
+Fase 2 de 8 (mais uma extensão com LLM local). Prontos: base, dados com split temporal, serviços e feature store sem vazamento. Todo o resto está **pendente**. Detalhe em [docs/backlog.md](docs/backlog.md).
 
 ## Como rodar
 
@@ -18,6 +18,9 @@ uv run python -m data.download      # ~393 MB, sem conta no Kaggle
 uv run python -m data.prepare
 docker compose up -d --wait
 uv run python -m scripts.smoke_services
+uv run python -m features.run --as-of 2016-01       # features, Redis e paridade
+uv run python -m features.training --as-of 2016-01  # point-in-time join do treino
+uv run python -m features.audit                     # prova contra vazamento
 uv run python -m scripts.verify
 ```
 
@@ -36,14 +39,44 @@ Gerado por `uv run python -m data.prepare` (arquivo `reports/data/split_counts.j
 | gap (2012-09 a 2015-12) | retreino e backtest | 566.426 | 510.796 | 13,90% |
 | production (2016 a 2018) | produção simulada | 988.585 | 0 | não há |
 
-O rótulo de uma safra só conta 41 meses depois da originação (36 do prazo e 5 até a baixa). Por isso o primeiro modelo, em janeiro de 2016, treina com safras de até agosto de 2012. O porquê e as opções medidas estão no [ADR-0002](docs/adr/0002-temporal-split-label-maturity.md); as datas ainda estão em revisão.
+O rótulo de uma safra só conta 41 meses depois da originação (36 do prazo e 5 até a baixa). Por isso o primeiro modelo, em janeiro de 2016, treina com safras de até agosto de 2012. O porquê e as opções medidas estão no [ADR-0002](docs/adr/0002-temporal-split-label-maturity.md).
+
+## Prova de ausência de vazamento
+
+O detector recalcula cada feature num mundo em que o futuro não aconteceu e em outro em que ele aconteceu diferente. Se algo datado até a decisão muda, é vazamento.
+
+| Verificação nos 1.607.316 pedidos (`features.audit`) | Resultado |
+|---|---|
+| Colunas vazadas nas quatro visões, em 2011-01, 2012-06, 2014-01 e 2016-01 | nenhuma |
+| Tabelas servidas pelo Feast contra o recálculo só com o que era conhecido, nos mesmos meses | nenhuma coluna diferente |
+| Armadilha: taxa de maus com rótulo ainda não maduro | detectada |
+| Armadilha: mês corrente dentro da janela | detectada |
+| Armadilha: target encoding sobre a base toda | detectada |
+
+Para ver os testes que falham de propósito:
+
+```bash
+uv run pytest tests/test_no_leakage.py --runxfail
+```
+
+Limite: o detector não enxerga informação do futuro que já venha dentro de uma coluna da fonte. Ver [ADR-0003](docs/adr/0003-feature-allowlist.md).
+
+## Feature store
+
+| Medição | Valor | Comando |
+|---|---|---|
+| Paridade offline e online em 2016-01, 1.000 pedidos | nenhuma coluna diferente | `features.run --as-of 2016-01` |
+| Join do treino em D0, 52.305 linhas e 41 features | 4,4 s | `features.training --as-of 2016-01` |
+| Join de todos os pedidos, 1.607.316 linhas | 52,5 s, pico de 2.897 MB | `features.training --all` |
+| O mesmo join contra um merge exato em pandas | nenhuma coluna diferente | `features.training --all` |
+
+Tempos de uma única máquina (Windows, 16 threads, 31 GB). Desenho e achados no [ADR-0008](docs/adr/0008-feature-design.md).
 
 ## Resultados
 
 | Item | Valor |
 |---|---|
 | AUC, KS, calibração | pendente |
-| Teste de vazamento | pendente |
 | Curva de lucro | pendente |
 | Latência p50 e p95 | pendente |
 | História do drift | pendente |
@@ -63,3 +96,4 @@ O rótulo de uma safra só conta 41 meses depois da originação (36 do prazo e 
 - Um mercado, uma plataforma, dados até 2018.
 - Sem repositório remoto: o workflow de CI está escrito e nunca rodou.
 - MLflow e Redis sem autenticação, acessíveis só na própria máquina.
+- O prazo de validade das features vale no join offline; a leitura online devolve o que foi carregado.

@@ -8,3 +8,5 @@
 - Preparo sem vazamento, com split temporal e data de disponibilidade do rótulo.
 - Stack local com Postgres, Redis e MLflow, com healthchecks, só em 127.0.0.1.
 - Teste de fumaça dos serviços, workflow de CI (ainda não executado) e documentação.
+- Fase 2: feature store no Feast (DuckDB e Redis), agregados mensais sem vazamento, detector por invariância com três armadilhas, auditoria nos dados reais e paridade entre offline e online.
+- Corrigido na Fase 2: a recarga do Redis mantinha valores antigos em silêncio; o join de todos os pedidos não cabia na memória.
