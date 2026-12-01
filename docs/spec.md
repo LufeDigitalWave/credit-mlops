@@ -2,7 +2,7 @@
 
 Comportamento verificável, por capacidade. Stack e desenho ficam em [architecture.md](architecture.md). Se o rumo mudar, esta spec muda primeiro.
 
-Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 4; C6 na Fase 5; C7 na Fase 6; C8 na Fase 7. C9 e C10 são o contrato das próximas fases.
+Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 4; C6 na Fase 5; C7 na Fase 6; C8 na Fase 7; C9 na Fase 8. C10 é o contrato da Fase 9, não iniciada.
 
 ## Glossário
 
@@ -54,7 +54,8 @@ Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 
 ## C6. Serving online e em lote (Fase 5)
 
 - API recebe o id do **pedido** (o dataset não tem id de cliente), busca features no online store e devolve probabilidade, decisão e versão do modelo.
-- Entrada inválida é recusada (422, 411, 413); há `/health`, `/ready` e métricas.
+- Entrada inválida é recusada (422, 411, 413) e `Host` desconhecido recebe 400; há `/health`, `/ready` e métricas.
+- O modelo é carregado sem confiar no que o artefato declara (ADR-0015).
 - Pedido fora do mês carregado: 404. Sem modelo ou sem carga: 503.
 - Online e lote dão o mesmo score para o mesmo pedido, conferido em todo o mês carregado. O conjunto golden (2012 a 2015) não cabe na carga e fica como regressão do lote.
 - Relatório de latência com p50 e p95.
