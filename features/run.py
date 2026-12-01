@@ -13,6 +13,7 @@ import pandas as pd
 import redis
 
 from data.prepare import PROCESSED
+from features.online import mark_loaded
 from features.reports import peak_memory_mb, write_report
 from features.store import (
     entity_frame,
@@ -50,10 +51,13 @@ def main(arguments: list[str] | None = None) -> int:
     timed("build_tables", started)
 
     online = {"type": "redis", "connection_string": redis_address()}
+    # While the store is being rebuilt it holds no month, and serving says so.
+    mark_loaded(redis_address(), None)
     store = rebuild(FEAST, TABLES, online)
 
     started = time.perf_counter()
     materialize(store, as_of, first_month=applications["issue_d"].min())
+    mark_loaded(redis_address(), options.as_of)
     timed("materialize", started)
 
     decided = applications[applications["issue_d"] == as_of]

@@ -1,0 +1,15 @@
+# Allowlist: only source and configuration enter the build context.
+**
+!pyproject.toml
+!uv.lock
+!.python-version
+!data/*.py
+!data/split.toml
+!data/dataset.lock.json
+!features/*.py
+!training/*.py
+!decision/*.py
+!decision/economics.toml
+!serving/*.py
+!serving/online/*.py
+!serving/batch/*.py

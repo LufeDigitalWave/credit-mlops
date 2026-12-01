@@ -1,0 +1,8 @@
+{
+  "model_version": "2",
+  "cutoff": 0.257,
+  "rows": 1000,
+  "scores_sha256": "66f1867c886e2a9c3066e9072da117e0fe5dfd4c005bc67fdd176cef9ff6d374",
+  "mean_probability": 0.144659,
+  "approval_rate": 0.945
+}
