@@ -5,7 +5,7 @@ description = "End-to-end MLOps pipeline for credit risk (portfolio project)"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    # <3: feast 0.68 and mlflow 3.18, planned for the next phases, do not accept pandas 3.
+    # <3: feast 0.68.0, needed from the next phase, does not accept pandas 3.
     "pandas>=2.3,<3",
     "pyarrow>=17",
 ]

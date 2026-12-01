@@ -1,6 +1,6 @@
 # ADR-0002: split temporal com safras maduras
 
-- **Status:** aceita (safras maduras decididas pelo Luiz; datas propostas nesta fase, ainda sem revisão dele)
+- **Status:** proposta (a regra de safras maduras foi decidida pelo Luiz; as datas aguardam a revisão dele)
 - **Data:** 2026-11-30
 - **Decisor:** Luiz
 
@@ -21,8 +21,20 @@ Medido com `uv run python -m data.prepare` (`reports/data/split_counts.json`):
 | gap | 566.426 | 510.796 | 13,90% | 2012-09 a 2015-12 |
 | production | 988.585 | 0 | não há | 2016-01 a 2018-12 |
 
+## Opções de D0 medidas
+
+Contagem sobre os parquets da Fase 1, com a mesma regra de maturidade. "Conhecidas" soma treino e validação.
+
+| D0 | Conhecidas em D0 (maus) | Última safra conhecida | Produção simulada | Produção com rótulo no snapshot |
+|---|---|---|---|---|
+| 2015-01 | 23.358 (2.572) | 2011-08 | 48 meses, 1.271.758 linhas | 227.543 |
+| **2016-01** (proposta) | 52.305 (6.501) | 2012-08 | 36 meses, 988.585 linhas | 0 |
+| 2017-01 | 131.849 (16.602) | 2013-08 | 24 meses, 665.090 linhas | 0 |
+
+- 2015-01 permite conferir parte da produção a posteriori, com menos da metade dos dados de treino.
+- 2017-01 tem 2,5 vezes mais dados de treino, com um ano a menos de produção.
+
 ## Alternativas consideradas
-- D0 em 2015-01: permitiria avaliar parte da produção a posteriori, mas o treino cairia para perto de 20 mil linhas.
 - Alvo em 12 meses e ignorar o atraso: descartados pelo Luiz na Fase 0.
 - Maturidade por empréstimo (usando a data do último pagamento para escolher quem entra): selecionaria pela própria informação futura.
 

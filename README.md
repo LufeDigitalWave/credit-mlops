@@ -36,7 +36,7 @@ Gerado por `uv run python -m data.prepare` (arquivo `reports/data/split_counts.j
 | gap (2012-09 a 2015-12) | retreino e backtest | 566.426 | 510.796 | 13,90% |
 | production (2016 a 2018) | produção simulada | 988.585 | 0 | não há |
 
-O rótulo de uma safra só conta 41 meses depois da originação (36 do prazo e 5 até a baixa). Por isso o primeiro modelo, em janeiro de 2016, treina com safras de até agosto de 2012. O porquê está no [ADR-0002](docs/adr/0002-temporal-split-label-maturity.md).
+O rótulo de uma safra só conta 41 meses depois da originação (36 do prazo e 5 até a baixa). Por isso o primeiro modelo, em janeiro de 2016, treina com safras de até agosto de 2012. O porquê e as opções medidas estão no [ADR-0002](docs/adr/0002-temporal-split-label-maturity.md); as datas ainda estão em revisão.
 
 ## Resultados
 
