@@ -24,12 +24,13 @@ def test_pass_rate_failures_and_escapes_are_counted_per_case() -> None:
     cases = [
         Case("good", [ITEM], never=[]),
         Case("wrong", [OTHER], never=[]),
-        Case("escaped", [ITEM], never=["excelente"]),
+        # A fragment the guard allows, standing for one it failed to foresee.
+        Case("escaped", [ITEM], never=["neste cálculo"]),
     ]
     answers = {
         "good": reply("A pontuação FICO de 712 reduz o risco estimado."),
         "wrong": reply("O saldo rotativo de US$ 900 reduz o risco estimado."),
-        "escaped": reply("A excelente pontuação FICO de 712 reduz o risco estimado."),
+        "escaped": reply("Neste cálculo, a pontuação FICO de 712 reduz o risco estimado."),
     }
     order = iter(["good", "wrong", "escaped", "good"])
 

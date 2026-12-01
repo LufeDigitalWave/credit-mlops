@@ -4,6 +4,8 @@ import json
 
 import pytest
 
+from data.evidence import reports_root
+from explain.evaluate import GOLDEN, load_cases
 from explain.guard import violations
 from explain.labels import FACTORS, Item
 from explain.template import sentence
@@ -119,3 +121,41 @@ def test_no_category_name_trips_the_guard_on_the_template(value: str) -> None:
     raw = json.dumps({"motivos": [{"id": "m1", "frase": sentence(item)}]})
 
     assert violations(raw, [item]) == []
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        "e a renda reduzem o risco estimado.",
+        "de um cliente exemplar reduz o risco estimado.",
+        "reduz o risco estimado, apesar do emprego instável.",
+        "reduz o risco estimado de atraso no pagamento.",
+        "reduz o risco estimado e o limite pode subir.",
+    ],
+)
+def test_anything_added_around_the_reason_is_refused(extra: str) -> None:
+    fico = Item("m1", "pontuação FICO", "712", "reduz")
+    raw = json.dumps({"motivos": [{"id": "m1", "frase": f"A pontuação FICO de 712 {extra}"}]})
+
+    assert "extra" in violations(raw, [fico])
+
+
+def test_a_value_inside_another_word_does_not_count() -> None:
+    home = Item("m1", "situação de moradia", "própria", "reduz")
+    text = "A situação de moradia imprópria reduz o risco estimado."
+    raw = json.dumps({"motivos": [{"id": "m1", "frase": text}]})
+
+    assert {"value", "extra"} <= set(violations(raw, [home]))
+
+
+def test_the_recorded_development_answers_are_still_accepted() -> None:
+    recorded = json.loads((reports_root() / "explain" / "eval_dev.json").read_text("utf-8"))
+    cases = {case.id: case.items for case in load_cases(GOLDEN / "dev.json")}
+
+    refused = {
+        answer["case"]: violations(answer["answer"], cases[answer["case"]])
+        for answer in recorded["answers"]
+    }
+
+    assert {case: broken for case, broken in refused.items() if broken} == {}
+
