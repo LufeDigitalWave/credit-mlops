@@ -7,6 +7,7 @@ uv run python -m serving.parity
 import argparse
 import json
 import sys
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
@@ -56,15 +57,18 @@ def main(arguments: list[str] | None = None) -> int:
         raise SystemExit(f"batch file not found, run serving.batch.score first: {path}")
     batch = pd.read_parquet(path)
 
-    def ask(loan_id: int) -> tuple[int, dict[str, Any] | None]:
+    def ask(loan_id: int) -> tuple[int, int, dict[str, Any] | None]:
         status, body, _ = score(options.url, loan_id)
-        return loan_id, body if status == 200 else None
+        return loan_id, status, body
 
     with ThreadPoolExecutor(options.workers) as pool:
-        answers = {i: body for i, body in pool.map(ask, batch["loan_id"].tolist()) if body}
+        results = list(pool.map(ask, batch["loan_id"].tolist()))
+    answers = {loan_id: body for loan_id, status, body in results if status == 200 and body}
     report = {
         "model_version": ready["model_version"],
         "month": ready["feature_month"],
+        # 0 means no HTTP answer at all (timeout or refused connection).
+        "answer_statuses": dict(sorted(Counter(str(status) for _, status, _ in results).items())),
         **compare(batch, answers),
     }
     SERVING_REPORTS.mkdir(parents=True, exist_ok=True)
