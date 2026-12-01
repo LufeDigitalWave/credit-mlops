@@ -19,7 +19,7 @@ O conjunto real congelado nunca entra no treino. Se a fonte mudar, o hash falha 
 | Vaza informação? | colunas que mudam no detector por invariância | zero | zero nos construtores e nas tabelas servidas, em 4 meses de corte (`features.audit`) |
 | Offline e online concordam? | colunas diferentes numa amostra | zero | zero, 1.000 pedidos em 2016-01 e em 2014-01 |
 | Online e lote concordam? | diferença absoluta máxima de score | até 1e-9 | pendente |
-| Decide bem? | lucro esperado no corte escolhido na validação | medido no backtest | pendente |
+| Decide bem? | lucro no corte escolhido contra aprovar todos | medido no backtest | seleção: +US$ 202 mil; backtest: **-US$ 4,5 milhões** |
 | Responde rápido? | p50 e p95 | registrar, sem meta inventada | pendente |
 | Drift é detectado? | alerta com e sem injeção | sem falso alerta na janela da referência; alerta com injeção | pendente |
 | Vale trocar de modelo? | ganho do candidato no mesmo conjunto | margem mínima configurável, definida na Sprint 7 | pendente |

@@ -45,7 +45,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["data", "features", "training", "scripts", "tests"]
+files = ["data", "features", "training", "decision", "scripts", "tests"]
 
 [[tool.mypy.overrides]]
 module = ["pyarrow.*", "feast.*", "psutil", "sklearn.*", "lightgbm.*", "skops.*", "matplotlib.*", "mlflow.*", "scipy.*"]

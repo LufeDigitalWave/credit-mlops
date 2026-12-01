@@ -1,0 +1,13 @@
+{
+  "as_of": "2016-01",
+  "version": "2",
+  "cutoff": 0.257,
+  "rows": 510296,
+  "approval_rate": 0.9329193252543622,
+  "profit_at_cutoff": 384816747.8900001,
+  "profit_approving_all": 389310885.23,
+  "difference": -4494137.339999914,
+  "difference_per_application": -8.806922531236605,
+  "bad_rate_all": 0.13901539498643925,
+  "bad_rate_approved": 0.13117536470860072
+}

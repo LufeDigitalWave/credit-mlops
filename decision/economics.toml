@@ -1,0 +1,5 @@
+# US dollars per approved loan, measured on outcomes known on 2016-01.
+# Regenerate: uv run python -m decision.economics --as-of 2016-01 --write
+# Edit by hand to study another assumption (docs/adr/0011-decision-by-profit.md).
+gain_per_good = 1568.21
+cost_per_bad = 4224.66

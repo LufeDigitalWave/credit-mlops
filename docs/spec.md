@@ -2,7 +2,7 @@
 
 Comportamento verificável, por capacidade. Stack e desenho ficam em [architecture.md](architecture.md). Se o rumo mudar, esta spec muda primeiro.
 
-Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3. As demais são o contrato das próximas fases.
+Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 4. As demais são o contrato das próximas fases.
 
 ## Glossário
 
@@ -47,8 +47,9 @@ Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3. As demais s
 ## C5. Decisão por lucro (Fase 4)
 
 - Ganho de aprovar bom pagador e custo de aprovar mau pagador configuráveis.
-- Gera a curva de lucro por ponto de corte e escolhe o corte na validação.
-- Teste com um caso calculado à mão.
+- Aprova se `PD <= corte`. Gera a curva de lucro e escolhe na fatia de seleção o corte de maior lucro realizado; empate fica com o menor.
+- Corte e parâmetros pertencem à versão do modelo, gravados como tags no registro.
+- **Testes:** `tests/test_profit.py`, caso calculado à mão, e `test_economics.py`.
 
 ## C6. Serving online e em lote (Fase 5)
 

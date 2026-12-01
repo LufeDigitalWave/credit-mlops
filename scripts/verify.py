@@ -17,6 +17,7 @@ STEPS: list[tuple[str, list[str]]] = [
             "--cov=data",
             "--cov=features",
             "--cov=training",
+            "--cov=decision",
             "--cov=scripts",
             "--cov-report=term",
         ],

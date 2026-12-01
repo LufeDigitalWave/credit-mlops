@@ -11,3 +11,4 @@
 - Fase 2: feature store no Feast (DuckDB e Redis), agregados mensais sem vazamento, detector por invariância com três armadilhas, auditoria nos dados reais e paridade entre offline e online.
 - Corrigido na Fase 2: a recarga do Redis mantinha valores antigos em silêncio; o join de todos os pedidos não cabia na memória.
 - Fase 3: protocolo pré-registrado, treino e calibração de dois candidatos, registro no MLflow com aliases, conjunto golden congelado, backtest e model card.
+- Fase 4: regra única de decisão, parâmetros medidos em D0, corte por versão do modelo, curva de lucro e backtest (o corte perde para aprovar todos no backtest).
