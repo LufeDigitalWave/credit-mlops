@@ -6,7 +6,7 @@ Projeto de portfólio. **Não serve para decidir crédito de ninguém.**
 
 ## Estado
 
-Fase 5 de 8 (mais uma extensão com LLM local). Prontos: base, dados com split temporal, feature store sem vazamento, treino, registro, decisão por lucro e serving online e em lote. Todo o resto está **pendente**. Detalhe em [docs/backlog.md](docs/backlog.md).
+Fase 6 de 8 (mais uma extensão com LLM local). Prontos: base, dados com split temporal, feature store sem vazamento, treino, registro, decisão por lucro, serving e monitoramento de drift. Todo o resto está **pendente**. Detalhe em [docs/backlog.md](docs/backlog.md).
 
 ## Como rodar
 
@@ -30,6 +30,9 @@ curl --retry 20 --retry-delay 3 --retry-all-errors -sf http://127.0.0.1:8000/rea
 uv run python -m serving.batch.score                 # pontua a produção inteira
 uv run python -m serving.parity                      # API contra o lote, mês carregado
 uv run python -m serving.loadtest
+uv run python -m monitoring.drift --control            # sem drift: sem alerta
+uv run python -m monitoring.drift --control --inject   # drift injetado: alerta
+uv run python -m monitoring.drift                      # os 36 meses de produção
 uv run python -m scripts.verify
 ```
 
@@ -142,11 +145,27 @@ Com 1 requisição por vez a tabela mostra a latência; com 8 e 32 mostra fila: 
 
 Pedido que não está no mês carregado devolve `404`, sem probabilidade. Detalhes no [ADR-0012](docs/adr/0012-serving.md).
 
+## Drift
+
+PSI calculado pelo Evidently sobre o que o modelo em serviço recebe e sobre o score. Referência: o período de 2012 que não ajustou o modelo. Limites fixados antes de olhar qualquer mês ([ADR-0013](docs/adr/0013-drift-rule.md)): 0,25 por feature e 0,10 no score.
+
+| Janela | PSI do score | Features acima do limite | Alerta |
+|---|---|---|---|
+| Metade da referência contra a outra metade | 0,002 | nenhuma | não |
+| A mesma metade com drift injetado (simulado) | 1,061 | `dti` (2,85), `fico_mean` (3,09), `app_purpose` (0,81) | sim |
+| Meses reais de 2016 a 2018 | de 0,011 a 0,147 | `pub_rec` em 19, `revol_util` em 15, `loan_amnt` em 13 | 34 de 36 |
+
+![PSI por mês de produção](reports/monitoring/v2/psi_series.png)
+
+Os dados reais já alertam no primeiro mês de produção, por mudança em uma única coluna (`pub_rec`); o score só passa do limite em 2017-11. A coluna `pub_rec` mudou de fato: a fatia de pedidos sem nenhum registro público caiu de 97,1% na referência para 82,3% em 2016-01 e 85,7% em 2017-08; com dois ou mais, passou de 0,07% para 3,6% e 1,1%. A faixa de dois ou mais é minúscula na referência, o que também aumenta o PSI. A causa não foi investigada.
+
+Os relatórios HTML do Evidently ficam em `reports/monitoring/v<versão>/html/` (cerca de 5 MB cada, fora do git). O veredito "dataset drift" do relatório segue a mesma regra do alerta.
+
 ## Resultados
 
 | Item | Valor |
 |---|---|
-| História do drift | pendente |
+| História do drift (retreino) | pendente |
 
 ## Real e simulado
 

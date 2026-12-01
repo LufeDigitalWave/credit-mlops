@@ -17,6 +17,9 @@ __pycache__/
 .coverage
 htmlcov/
 
+# generated Evidently reports, several MB each
+reports/monitoring/*/html/
+
 # local runtime state
 .tmp/
 mlruns/

@@ -1,0 +1,4 @@
+# Conventional PSI limits, fixed before any production window was measured (ADR-0013).
+feature_psi = 0.25
+score_psi = 0.10
+min_drifted_features = 1

@@ -14,3 +14,5 @@
 - Fase 4: regra única de decisão, parâmetros medidos em D0, corte por versão do modelo, curva de lucro e backtest (o corte perde para aprovar todos no backtest).
 - Fase 5: API de scoring, lote com versão do modelo, paridade entre os dois, teste de carga, Prometheus e Grafana.
 - Corrigido na Fase 5: contadores do Prometheus compartilhados por causa do Feast; erro 503 nas primeiras requisições concorrentes; conexão nova ao Redis a cada requisição.
+- Fase 6: drift por PSI com Evidently, regra fixada antes das janelas, controle sem drift, drift injetado e série dos 36 meses.
+- Corrigido na Fase 6: telemetria do Evidently e do MLflow desligada.
