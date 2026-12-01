@@ -2,10 +2,11 @@
 
 Atualizado em 30/11/2026.
 
-- **Fase:** 1 (base e dados) concluída na branch `sprint/1-foundation`, aguardando o "segue" do Luiz.
-- **`main`:** só o commit inicial. O merge da sprint acontece depois do aceite.
-- **Serviços:** parados com `docker compose stop`; volumes preservados.
-- **Dados:** `data/raw/` e `data/processed/` existem só neste disco; recriáveis pelos dois comandos do README.
-- **Split:** aceito em 30/11/2026 (D0 em 2016-01). ADRs 0003, 0004 e 0007 seguem como proposta.
-- **Adiado:** Prometheus e Grafana entram no Compose na Fase 5; as pastas das fases futuras têm só um README.
-- **Próxima fase:** 2, features sem vazamento. Ver [proxima-conversa](proxima-conversa/PROMPT.md).
+- **Fase:** 2 (feature store sem vazamento) concluída na branch `sprint/2-features`, aguardando o "segue" do Luiz.
+- **`main`:** contém a Fase 1.
+- **Split:** aceito em 30/11/2026 (D0 em 2016-01).
+- **Aguardando decisão:** ADRs 0003, 0004, 0007 e 0008 seguem como proposta; se as próximas fases rodam sem parada entre elas.
+- **Serviços:** parados com `docker compose stop`; volumes preservados. O Redis guarda a carga de 2016-01.
+- **Dados:** `data/raw/` e `data/processed/` existem só neste disco; recriáveis pelos comandos do README.
+- **Adiado:** Prometheus e Grafana na Fase 5.
+- **Próxima fase:** 3, treino e registro. Ver [proxima-conversa](proxima-conversa/PROMPT.md).
