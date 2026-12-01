@@ -17,6 +17,7 @@ Escopo: máquina local, dado público, sem usuário externo.
 | Vazamento temporal | features | allowlist, arquivos separados, `label_available_at`, detector por invariância | vazamento dentro da própria fonte; grupo "assumido" do ADR-0003 |
 | Valor velho servido sem erro | Redis | carga reconstruída do zero; paridade; TTL no join offline | a leitura online não aplica o TTL; conferir a data da carga na Fase 5 |
 | Proxy de característica protegida | `zip_code`, `addr_state` | medir na Sprint 3 e registrar no model card | sem atributo protegido para medir diretamente |
+| Biblioteca enviando telemetria | MLflow, Evidently | desligada antes do import (`data/telemetry.py`), no Compose e no CI; teste cobre | o MLflow rodou com a telemetria padrão ligada nas fases 3 a 5 |
 | Segredo no git | todo o repositório | `.gitignore`, `.env.example`, gitleaks no gate | |
 | Dado pessoal em log | todos | texto livre não é lido; dataset anonimizado | |
 

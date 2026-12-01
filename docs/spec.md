@@ -2,7 +2,7 @@
 
 Comportamento verificável, por capacidade. Stack e desenho ficam em [architecture.md](architecture.md). Se o rumo mudar, esta spec muda primeiro.
 
-Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 4; C6 na Fase 5. As demais são o contrato das próximas fases.
+Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 4; C6 na Fase 5; C7 na Fase 6. As demais são o contrato das próximas fases.
 
 ## Glossário
 
@@ -62,9 +62,11 @@ Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 
 
 ## C7. Drift (Fase 6)
 
-- PSI por feature e da população, com limite configurável.
+- PSI por feature e do score (a "população"), com limites em `monitoring/drift.toml`; ausência de valor medida como coluna própria.
 - Janela sorteada da própria referência não alerta; drift injetado alerta, com log estruturado e arquivo, e relatório HTML apontando as features.
 - Janelas reais da produção são reportadas à parte, porque podem ter drift verdadeiro.
+- O drift injetado altera uma cópia dos dados brutos e nunca o feature store; alerta e relatório o marcam.
+- **Testes:** `tests/test_drift.py`.
 
 ## C8. Retreino com portão (Fase 7)
 

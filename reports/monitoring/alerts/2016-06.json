@@ -1,0 +1,41 @@
+{
+  "window": "2016-06",
+  "injected": false,
+  "model_version": "2",
+  "reference_rows": 22709,
+  "current_rows": 24600,
+  "alert": true,
+  "score_psi": 0.011368,
+  "drifted_features": [
+    "application_features__pub_rec",
+    "application_features__verification_status"
+  ],
+  "feature_psi": {
+    "application_features__annual_inc": 0.01237,
+    "application_features__app_purpose": 0.143061,
+    "application_features__credit_history_months": 0.125899,
+    "application_features__delinq_2yrs": 0.121371,
+    "application_features__dti": 0.019242,
+    "application_features__dti__is_missing": 5.3e-05,
+    "application_features__emp_length": 0.06931,
+    "application_features__fico_mean": 0.077497,
+    "application_features__home_ownership": 0.043133,
+    "application_features__inq_last_6mths": 0.10675,
+    "application_features__loan_amnt": 0.125305,
+    "application_features__loan_to_income": 0.020709,
+    "application_features__loan_to_income__is_missing": 5.3e-05,
+    "application_features__open_acc": 0.104214,
+    "application_features__pub_rec": 0.418897,
+    "application_features__pub_rec_bankruptcies": 0.20505,
+    "application_features__revol_bal": 0.027844,
+    "application_features__revol_util": 0.178464,
+    "application_features__revol_util__is_missing": 0.000971,
+    "application_features__total_acc": 0.04472,
+    "application_features__verification_status": 0.298816
+  },
+  "limits": {
+    "feature_psi": 0.25,
+    "score_psi": 0.1,
+    "min_drifted_features": 1
+  }
+}

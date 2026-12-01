@@ -1,6 +1,6 @@
 # Arquitetura
 
-Linha cheia: existe até a Fase 5. Linha tracejada: planejado.
+Linha cheia: existe até a Fase 6. Linha tracejada: planejado.
 
 ```mermaid
 flowchart LR
@@ -23,7 +23,7 @@ flowchart LR
     redis --> api
     mlflow --> batch[scoring em lote]
     api --> prom[Prometheus] --> grafana[Grafana]
-    batch -.-> drift[Evidently + PSI]
+    batch --> drift[Evidently + PSI]
     drift -.->|alerta| prefect[Prefect<br/>retreino e portão]
     prefect -.-> mlflow
 ```

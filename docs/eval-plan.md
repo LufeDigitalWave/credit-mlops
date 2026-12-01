@@ -21,7 +21,7 @@ O conjunto real congelado nunca entra no treino. Se a fonte mudar, o hash falha 
 | Online e lote concordam? | diferença absoluta máxima de score no mês servido | até 1e-9, sem resposta faltando | 2,2e-16 em 22.675 pedidos |
 | Decide bem? | lucro no corte escolhido contra aprovar todos | medido no backtest | seleção: +US$ 202 mil; backtest: **-US$ 4,5 milhões** |
 | Responde rápido? | p50 e p95 | registrar, sem meta inventada | 1 por vez: 24,7 e 44,5 ms |
-| Drift é detectado? | alerta com e sem injeção | sem falso alerta na janela da referência; alerta com injeção | pendente |
+| Drift é detectado? | alerta com e sem injeção | sem falso alerta na janela da referência; alerta com injeção | controle 0,002 sem alerta; injetado 1,061 com as 3 colunas alteradas |
 | Vale trocar de modelo? | ganho do candidato no mesmo conjunto | margem mínima configurável, definida na Sprint 7 | pendente |
 
 Limiares numéricos são fixados na sprint correspondente, antes de olhar o resultado do candidato.
