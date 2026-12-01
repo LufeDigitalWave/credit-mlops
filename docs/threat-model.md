@@ -23,6 +23,10 @@ Escopo: máquina local, dado público, sem usuário externo.
 | Página web alcançando a API pelo navegador (DNS rebinding) | porta 8000 | só os hosts `localhost`, `127.0.0.1` e `api`; sem `/docs` e `/redoc` | MLflow recusa `Host` estranho; Prometheus e Grafana não foram testados contra isso |
 | Contêiner alcançando portas do host | Docker Desktop | redes separadas por necessidade | as redes não isolam isso: por `host.docker.internal` um contêiner chega às portas em `127.0.0.1`, e o MLflow aceita um `Host` forjado. Medido do contêiner do Prefect; saída para a internet também fica aberta |
 | Corte inválido gravado no registro | tags do modelo | só valor finito entre 0 e 1; ganho e custo finitos e positivos | um corte válido e errado passa |
+| API do Ollama sem autenticação | porta 11434, só com `--profile llm` | porta em `127.0.0.1`, rede própria, nuvem desligada, sem capacidades Linux; `POST` com `Origin` estranha recebe 403 | processo ou contêiner local usa, apaga ou baixa modelos; `GET /api/tags` responde a um `Host` forjado, então uma página com DNS rebinding veria a lista de modelos; o contêiner roda como root e tem saída para a internet |
+| Pesos trocados no servidor | volume do Ollama | digest fixado em `explain/model.lock.json`, conferido antes de gerar; diferença é erro | a conferência confia no digest que o próprio servidor informa |
+| Instrução escondida nos dados chegando ao modelo | `explain` | só nomes e categorias de lista fixa e números formatados pelo código; categoria desconhecida vira "outra categoria" | |
+| Texto gerado falso ou impróprio | `explain` | conferência determinística, texto fixo quando falha, decisão e números escritos pelo código (ADR-0016) | erro de sentido dito com palavras que a regra não prevê; qualidade da prosa não é medida |
 | Segredo no git | todo o repositório | `.gitignore`, `.env.example`, gitleaks no gate | |
 | Dado pessoal em log | todos | texto livre não é lido; dataset anonimizado | |
 

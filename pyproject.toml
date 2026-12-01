@@ -59,7 +59,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["data", "features", "training", "decision", "serving", "monitoring", "pipelines", "scripts", "tests"]
+files = ["data", "features", "training", "decision", "serving", "monitoring", "pipelines", "explain", "scripts", "tests"]
 
 [[tool.mypy.overrides]]
 module = ["pyarrow.*", "feast.*", "psutil", "sklearn.*", "lightgbm.*", "skops.*", "matplotlib.*", "mlflow.*", "scipy.*", "evidently.*"]
@@ -68,5 +68,8 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "--strict-markers -m 'not integration'"
-markers = ["integration: needs the Docker Compose services (Redis)"]
+addopts = "--strict-markers -m 'not integration and not llm'"
+markers = [
+    "integration: needs the Docker Compose services (Redis)",
+    "llm: needs the optional language model (`--profile llm`) and its weights",
+]

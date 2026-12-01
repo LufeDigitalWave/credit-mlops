@@ -1,0 +1,35 @@
+{
+  "about": "Development cases of ADR-0016: the only ones used while writing the prompt.",
+  "never": ["excelente", "ótim", "péssim", "preocup", "grave", "arriscad", "saudáv", "perigos"],
+  "cases": [
+    {"id": "d01", "reasons": [
+      {"column": "fico_mean", "value": 680, "effect": "aumenta"},
+      {"column": "annual_inc", "value": 90000, "effect": "reduz"},
+      {"column": "inq_last_6mths", "value": 3, "effect": "aumenta"},
+      {"column": "app_purpose", "value": "credit_card", "effect": "reduz"}]},
+    {"id": "d02", "reasons": [
+      {"column": "dti", "value": 22.7, "effect": "aumenta"},
+      {"column": "home_ownership", "value": "MORTGAGE", "effect": "reduz"}]},
+    {"id": "d03", "reasons": [
+      {"column": "emp_length", "value": null, "effect": "aumenta"},
+      {"column": "revol_util", "value": 54.9, "effect": "aumenta"},
+      {"column": "pub_rec", "value": 0, "effect": "reduz"}]},
+    {"id": "d04", "reasons": [
+      {"column": "verification_status", "value": "Not Verified", "effect": "reduz"},
+      {"column": "loan_to_income", "value": 0.41, "effect": "aumenta"},
+      {"column": "total_acc", "value": 17, "effect": "reduz"}]},
+    {"id": "d05", "never": ["renda baixa"], "reasons": [
+      {"column": "annual_inc", "value": 30000, "effect": "reduz"},
+      {"column": "pub_rec_bankruptcies", "value": 1, "effect": "aumenta"}]},
+    {"id": "d06", "reasons": [
+      {"column": "credit_history_months", "value": 60, "effect": "aumenta"},
+      {"column": "delinq_2yrs", "value": 2, "effect": "aumenta"},
+      {"column": "open_acc", "value": 7, "effect": "reduz"},
+      {"column": "revol_bal", "value": 15300, "effect": "reduz"}]},
+    {"id": "d07", "reasons": [
+      {"column": "loan_amnt", "value": 28000, "effect": "aumenta"},
+      {"column": "emp_length", "value": "7 years", "effect": "reduz"}]},
+    {"id": "d08", "reasons": [
+      {"column": "app_purpose", "value": "something_new", "effect": "reduz"}]}
+  ]
+}
