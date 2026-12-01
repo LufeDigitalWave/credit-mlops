@@ -1,0 +1,20 @@
+# Threat model curto
+
+Escopo: máquina local, dado público, sem usuário externo.
+
+| Risco | Onde | Controle | Resta |
+|---|---|---|---|
+| Arquivo baixado adulterado ou trocado | `data.download` | HTTPS, checksum fixado, checagem de gzip, nada é executado | a primeira cópia é confiada como veio |
+| Dependência maliciosa recém-publicada | uv, pip, CI | lockfile, `exclude-newer` de 2 semanas, hashes na imagem do MLflow, `pip-audit`, imagens por digest e ações por commit | vulnerabilidade ainda não catalogada |
+| Serviço exposto na rede | Compose | portas só em `127.0.0.1`; Postgres sem porta e em rede interna | outro processo local alcança Redis e MLflow |
+| MLflow e Redis sem autenticação | Compose | acesso só local; MLflow recusa `Host` estranho | quem tiver shell na máquina altera modelo e features |
+| Senha padrão do Postgres | `docker-compose.yml` | só vale na rede interna; substituível por `.env` | não usar este Compose fora da máquina local |
+| Modelo serializado malicioso (Fase 3 em diante) | MLflow | carregar apenas artefato gerado por este projeto | pickle executa código; revisar na Sprint 5 |
+| Vazamento temporal | features | allowlist, arquivos separados, `label_available_at`, testes | atributos de birô não conferidos no dicionário |
+| Proxy de característica protegida | `zip_code`, `addr_state` | medir na Sprint 3 e registrar no model card | sem atributo protegido para medir diretamente |
+| Segredo no git | todo o repositório | `.gitignore`, `.env.example`, gitleaks no gate | |
+| Dado pessoal em log | todos | texto livre não é lido; dataset anonimizado | revisar logs da API na Sprint 5 |
+
+## Segredos
+
+Nenhum segredo real é necessário. Se um dia houver, vai para `.env` (ignorado) e para o gerenciador de senhas, nunca para o git.

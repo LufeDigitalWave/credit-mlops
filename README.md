@@ -1,0 +1,65 @@
+# credit-mlops
+
+Pipeline de MLOps para risco de crédito, rodando todo em uma máquina: feature store sem vazamento, treino rastreado, serving online e em lote, monitoramento de drift e retreino com portão de promoção.
+
+Projeto de portfólio. **Não serve para decidir crédito de ninguém.**
+
+## Estado
+
+Fase 1 de 8 (mais uma extensão com LLM local). Pronto: base, dados com split temporal e serviços. Todo o resto está **pendente**. Detalhe em [docs/backlog.md](docs/backlog.md).
+
+## Como rodar
+
+Requisitos: Docker com Compose, [uv](https://docs.astral.sh/uv/) e gitleaks. Python 3.12 é instalado pelo uv.
+
+```bash
+uv sync
+uv run python -m data.download      # ~393 MB, sem conta no Kaggle
+uv run python -m data.prepare
+docker compose up -d --wait
+uv run python -m scripts.smoke_services
+uv run python -m scripts.verify
+```
+
+MLflow em http://127.0.0.1:5000. Portas e senha locais podem ser trocadas copiando `.env.example` para `.env`.
+
+## Dados
+
+Lending Club, empréstimos de 36 meses. Origem, licença e ressalvas em [docs/data-card.md](docs/data-card.md).
+
+Gerado por `uv run python -m data.prepare` (arquivo `reports/data/split_counts.json`):
+
+| Período | Papel | Linhas | Com rótulo | Taxa de maus |
+|---|---|---|---|---|
+| train (2007-06 a 2011-12) | treino | 29.096 | 29.096 | 11,09% |
+| validation (2012-01 a 2012-08) | calibração e corte | 23.209 | 23.209 | 14,11% |
+| gap (2012-09 a 2015-12) | retreino e backtest | 566.426 | 510.796 | 13,90% |
+| production (2016 a 2018) | produção simulada | 988.585 | 0 | não há |
+
+O rótulo de uma safra só conta 41 meses depois da originação (36 do prazo e 5 até a baixa). Por isso o primeiro modelo, em janeiro de 2016, treina com safras de até agosto de 2012. O porquê e as opções medidas estão no [ADR-0002](docs/adr/0002-temporal-split-label-maturity.md); as datas ainda estão em revisão.
+
+## Resultados
+
+| Item | Valor |
+|---|---|
+| AUC, KS, calibração | pendente |
+| Teste de vazamento | pendente |
+| Curva de lucro | pendente |
+| Latência p50 e p95 | pendente |
+| História do drift | pendente |
+
+## Real e simulado
+
+- **Real:** o dataset, as contagens, os serviços locais e os testes.
+- **Simulado:** o relógio de produção (2016 em diante) e, nas próximas fases, o drift injetado.
+
+## Documentos
+
+[Especificação](docs/spec.md) · [Arquitetura](docs/architecture.md) · [Decisões](docs/adr) · [Avaliação](docs/eval-plan.md) · [Riscos](docs/threat-model.md) · [Mudanças](CHANGELOG.md)
+
+## Limitações
+
+- Só há resultado de empréstimos aprovados.
+- Um mercado, uma plataforma, dados até 2018.
+- Sem repositório remoto: o workflow de CI está escrito e nunca rodou.
+- MLflow e Redis sem autenticação, acessíveis só na própria máquina.

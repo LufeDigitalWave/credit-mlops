@@ -1,0 +1,78 @@
+# Especificação
+
+Comportamento verificável, por capacidade. Stack e desenho ficam em [architecture.md](architecture.md). Se o rumo mudar, esta spec muda primeiro.
+
+Status: C1 e C2 implementadas na Fase 1. As demais são o contrato das próximas fases.
+
+## Glossário
+
+| Termo | Significado |
+|---|---|
+| Safra | Empréstimos originados no mesmo mês |
+| Data da decisão | Primeiro dia do mês de originação (`issue_d`); o dataset não tem o dia |
+| Rótulo disponível | Data a partir da qual o resultado da safra pode ser usado (`label_available_at`) |
+| D0 | Início da produção simulada: 2016-01 |
+| Champion / challenger | Modelo em uso / candidato a substituí-lo |
+
+## C1. Obter o dado (Fase 1)
+
+- **Entrada:** endpoint público do Kaggle, sem conta.
+- **Comportamento:** o primeiro download grava tamanho e SHA-256 em `data/dataset.lock.json`; os seguintes conferem. Arquivo diferente, resposta que não é gzip ou falha deixam o destino intocado.
+- **Teste:** `tests/test_download.py`.
+
+## C2. Preparar e dividir no tempo (Fase 1)
+
+- **Comportamento:** descarta linhas que não são empréstimo, prazos diferentes de 36 meses e empréstimos fora da política de crédito, contando cada exclusão. Grava `applications` só com colunas conhecidas no pedido e `outcomes` com rótulo, data de disponibilidade e fluxo de caixa.
+- **Regras:** rótulo 1 para `Charged Off` ou `Default`, 0 para `Fully Paid`, vazio nos demais e em safra não madura. `label_available_at = issue_d + 36 + 5 meses`.
+- **Recusa:** configuração em que treino ou validação teriam rótulo desconhecido em D0; id duplicado.
+- **Teste:** `tests/test_prepare.py`.
+
+## C3. Features sem vazamento (Fase 2)
+
+- Toda feature tem timestamp de evento e o treino usa point-in-time join.
+- Agregado histórico só usa pedidos anteriores à data da decisão; agregado com rótulo só usa `label_available_at` menor ou igual à data.
+- Teste automatizado reprova qualquer feature que use dado posterior; uma feature vazada de propósito prova que o teste detecta.
+- Materializando até a data T, o valor offline em T é igual ao online.
+
+## C4. Treino e registro (Fase 3)
+
+- Um comando treina regressão logística e gradient boosting, calibra e registra.
+- Cada execução grava parâmetros, AUC, KS, erro de calibração, hash dos dados e versão das features.
+- Modelo registrado com alias `champion` ou `challenger`.
+
+## C5. Decisão por lucro (Fase 4)
+
+- Ganho de aprovar bom pagador e custo de aprovar mau pagador configuráveis.
+- Gera a curva de lucro por ponto de corte e escolhe o corte na validação.
+- Teste com um caso calculado à mão.
+
+## C6. Serving online e em lote (Fase 5)
+
+- API recebe o id do **pedido** (o dataset não tem id de cliente), busca features no online store e devolve probabilidade, decisão e versão do modelo.
+- Entrada inválida é recusada; há healthcheck e métricas.
+- Online e lote dão o mesmo score no conjunto golden.
+- Relatório de latência com p50 e p95.
+
+## C7. Drift (Fase 6)
+
+- PSI por feature e da população, com limite configurável.
+- Janela sorteada da própria referência não alerta; drift injetado alerta, com log estruturado e arquivo, e relatório HTML apontando as features.
+- Janelas reais da produção são reportadas à parte, porque podem ter drift verdadeiro.
+
+## C8. Retreino com portão (Fase 7)
+
+- Alerta dispara retreino só com safras maduras na data simulada.
+- Candidato e champion são comparados nas mesmas métricas e no mesmo conjunto rotulado; promoção só com margem mínima configurável.
+- Dois cenários com seed fixa: um promovido e um recusado. Rollback por comando.
+
+## C9. Documentação (Fase 8)
+
+README como estudo de caso, post-mortem e lista de imagens. Cada número com o comando que o gerou.
+
+## C10. Explicação com LLM local (Fase 9)
+
+Modelo local escreve a explicação a partir dos motivos do score. Não decide nem altera score. Avaliado por golden set próprio. Baixar pesos de modelo depende de ok do Luiz.
+
+## Fora de escopo
+
+Nuvem, dado real de cliente, autenticação multiusuário, empréstimos de 60 meses, inferência de rejeitados e qualquer uso do resultado para decidir crédito de verdade.
