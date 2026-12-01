@@ -114,3 +114,16 @@ def test_injection_is_reproducible_and_leaves_the_input_alone() -> None:
 
     pd.testing.assert_frame_equal(first, second)
     pd.testing.assert_frame_equal(applications, before)
+
+
+def test_report_verdict_agrees_with_the_alert() -> None:
+    reference, current = frames()
+    current["x"] = current["x"] + 1.0
+
+    _, snapshot = measure(reference, current, categorical=["c"], limits=LIMITS)
+    summary = next(
+        m for m in snapshot.dict()["metrics"] if "DriftedColumnsCount" in m["metric_name"]
+    )
+
+    # One column out of four: the default share of 0.5 would call this "no drift".
+    assert summary["value"]["share"] >= summary["config"]["drift_share"]

@@ -18,7 +18,7 @@ __pycache__/
 htmlcov/
 
 # generated Evidently reports, several MB each
-reports/monitoring/html/
+reports/monitoring/*/html/
 
 # local runtime state
 .tmp/

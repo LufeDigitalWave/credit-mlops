@@ -5,8 +5,8 @@
     uv run python -m monitoring.drift                      # every production month
     uv run python -m monitoring.drift --months 2016-06 --inject
 
-Writes one deterministic JSON per window, the Evidently HTML report next to it,
-and a structured log line. Nothing is sent anywhere.
+Writes, per model version, one deterministic JSON per window, the Evidently HTML
+report and a structured log line. Nothing is sent anywhere.
 """
 
 import argparse
@@ -46,6 +46,11 @@ MISSING_SUFFIX = "__is_missing"
 SEED = 42
 CONFIG = Path(__file__).resolve().parent / "drift.toml"
 REPORTS = ROOT.parent / "reports" / "monitoring"
+
+
+def version_reports(version: str) -> Path:
+    """One folder per model version: a new champion never overwrites older evidence."""
+    return REPORTS / f"v{version}"
 
 
 @dataclass(frozen=True)
@@ -88,7 +93,10 @@ def measure(
     thresholds = {c: limits.feature_psi for c in columns}
     thresholds[SCORE] = limits.score_psi
     definition = DataDefinition(numerical_columns=numeric, categorical_columns=categories)
-    report = Report([DataDriftPreset(method="psi", per_column_threshold=thresholds)])
+    # The report's own "dataset drift" verdict follows the same rule as the alert.
+    share = limits.min_drifted_features / len(columns)
+    preset = DataDriftPreset(method="psi", per_column_threshold=thresholds, drift_share=share)
+    report = Report([preset])
     snapshot = report.run(
         Dataset.from_pandas(current[columns], data_definition=definition),
         Dataset.from_pandas(reference[columns], data_definition=definition),
@@ -156,13 +164,14 @@ class Monitor:
             "current_rows": len(current),
             **evaluate(psi, self.limits),
         }
-        (REPORTS / "alerts").mkdir(parents=True, exist_ok=True)
-        (REPORTS / "html").mkdir(parents=True, exist_ok=True)
+        reports = version_reports(self.decider.model.version)
+        (reports / "alerts").mkdir(parents=True, exist_ok=True)
+        (reports / "html").mkdir(parents=True, exist_ok=True)
         stem = f"{name}_injected" if injected else name
-        (REPORTS / "alerts" / f"{stem}.json").write_text(
+        (reports / "alerts" / f"{stem}.json").write_text(
             json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n"
         )
-        snapshot.save_html(str(REPORTS / "html" / f"{stem}.html"))
+        snapshot.save_html(str(reports / "html" / f"{stem}.html"))
         logger.log(
             logging.WARNING if result["alert"] else logging.INFO,
             json.dumps(
@@ -290,10 +299,11 @@ def main(arguments: list[str] | None = None) -> int:
                 for r in results
             ],
         }
-        (REPORTS / "series.json").write_text(
+        reports = version_reports(monitor.decider.model.version)
+        (reports / "series.json").write_text(
             json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n"
         )
-        series_chart(results, monitor.limits, REPORTS / "psi_series.png")
+        series_chart(results, monitor.limits, reports / "psi_series.png")
         print(json.dumps({k: v for k, v in summary.items() if k != "series"}))
     return 0
 

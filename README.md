@@ -155,9 +155,11 @@ PSI calculado pelo Evidently sobre o que o modelo em serviço recebe e sobre o s
 | A mesma metade com drift injetado (simulado) | 1,061 | `dti` (2,85), `fico_mean` (3,09), `app_purpose` (0,81) | sim |
 | Meses reais de 2016 a 2018 | de 0,011 a 0,147 | `pub_rec` em 19, `revol_util` em 15, `loan_amnt` em 13 | 34 de 36 |
 
-![PSI por mês de produção](reports/monitoring/psi_series.png)
+![PSI por mês de produção](reports/monitoring/v2/psi_series.png)
 
-Os dados reais já alertam no primeiro mês de produção, por mudança em uma única coluna (`pub_rec`); o score só passa do limite em 2017-11. Os relatórios HTML do Evidently são gerados em `reports/monitoring/html/` (cerca de 5 MB cada, fora do git).
+Os dados reais já alertam no primeiro mês de produção, por mudança em uma única coluna (`pub_rec`); o score só passa do limite em 2017-11. A coluna `pub_rec` mudou de fato: a fatia de pedidos sem nenhum registro público caiu de 97,1% na referência para 82,3% em 2016-01 e 85,7% em 2017-08; com dois ou mais, passou de 0,07% para 3,6% e 1,1%. A faixa de dois ou mais é minúscula na referência, o que também aumenta o PSI. A causa não foi investigada.
+
+Os relatórios HTML do Evidently ficam em `reports/monitoring/v<versão>/html/` (cerca de 5 MB cada, fora do git). O veredito "dataset drift" do relatório segue a mesma regra do alerta.
 
 ## Resultados
 
