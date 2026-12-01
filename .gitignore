@@ -1,0 +1,27 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# data stays out of git; only scripts and checksums are versioned
+data/raw/
+data/processed/
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# local runtime state
+mlruns/
+mlartifacts/
+*.db
+
+# tools
+.remember/
+.claude/settings.local.json
