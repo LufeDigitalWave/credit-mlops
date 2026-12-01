@@ -101,19 +101,30 @@ def record(
     money: Economics,
     as_of: str,
     model_name: str = MODEL_NAME,
+    overwrite: bool = False,
 ) -> None:
     """The cutoff belongs to the model version, so promotion carries it along."""
     tags = {
-        "decision_cutoff": choice["cutoff"],
-        "decision_gain_per_good": money.gain_per_good,
-        "decision_cost_per_bad": money.cost_per_bad,
+        "decision_cutoff": str(choice["cutoff"]),
+        "decision_gain_per_good": str(money.gain_per_good),
+        "decision_cost_per_bad": str(money.cost_per_bad),
         "decision_as_of": as_of,
     }
+    current = client.get_model_version(model_name, version).tags
+    changed = [key for key, value in tags.items() if current.get(key, value) != value]
+    if changed and not overwrite:
+        # A served version must not change its behaviour without someone asking for it.
+        raise ValueError(
+            f"version {version} already has a different decision ({', '.join(changed)}); "
+            "pass --overwrite to replace it"
+        )
     for key, value in tags.items():
-        client.set_model_version_tag(model_name, version, key, str(value))
+        client.set_model_version_tag(model_name, version, key, value)
 
 
-def run(as_of: str, aliases: tuple[str, ...] = (CHAMPION, CHALLENGER)) -> dict[str, Any]:
+def run(
+    as_of: str, aliases: tuple[str, ...] = (CHAMPION, CHALLENGER), overwrite: bool = False
+) -> dict[str, Any]:
     money = Economics.from_toml()
     tables = read_tables()
     frame = load_training_frame(tables, pd.Timestamp(f"{as_of}-01"))
@@ -132,7 +143,7 @@ def run(as_of: str, aliases: tuple[str, ...] = (CHAMPION, CHALLENGER)) -> dict[s
         model = load(client, alias)
         scores = model.score(selection)
         choice = choose_cutoff(bad, scores, money)
-        record(client, model.version, choice, money, as_of)
+        record(client, model.version, choice, money, as_of, overwrite=overwrite)
         chart = REPORTS / f"profit_curve_{as_of}_{alias}.png"
         profit_chart(
             curve(bad, scores, money, CUTOFFS),
@@ -149,8 +160,9 @@ def run(as_of: str, aliases: tuple[str, ...] = (CHAMPION, CHALLENGER)) -> dict[s
 def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--as-of", required=True, help="YYYY-MM")
+    parser.add_argument("--overwrite", action="store_true", help="replace recorded decisions")
     options = parser.parse_args(arguments)
-    print(json.dumps(run(options.as_of), indent=2))
+    print(json.dumps(run(options.as_of, overwrite=options.overwrite), indent=2))
     return 0
 
 

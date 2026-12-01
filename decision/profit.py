@@ -1,6 +1,7 @@
 """The one decision rule of the project and the profit it produces."""
 
 import tomllib
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -41,6 +42,17 @@ def approve(probabilities: Scores, cutoff: float) -> npt.NDArray[np.bool_]:
     if not ((values >= 0) & (values <= 1)).all():
         raise ValueError("probabilities must be between 0 and 1")
     return values <= cutoff
+
+
+def recorded_decision(tags: Mapping[str, str]) -> tuple[float, Economics]:
+    """Cutoff and economics stored on a model version. API, batch and gate read only this."""
+    try:
+        economics = Economics(
+            float(tags["decision_gain_per_good"]), float(tags["decision_cost_per_bad"])
+        )
+        return float(tags["decision_cutoff"]), economics
+    except KeyError as missing:
+        raise ValueError(f"model version has no recorded decision (missing {missing})") from None
 
 
 def profit(bad: Labels, probabilities: Scores, cutoff: float, economics: Economics) -> float:

@@ -12,7 +12,7 @@ import sys
 import pandas as pd
 
 from decision.choose import REPORTS
-from decision.profit import Economics, approve, profit
+from decision.profit import approve, profit, recorded_decision
 from features.run import FEAST, redis_address
 from features.store import entity_frame, historical_features, open_store
 from training.backtest import backtest_rows
@@ -28,10 +28,7 @@ def main(arguments: list[str] | None = None) -> int:
     decision = json.loads((REPORTS / f"decision_{options.as_of}.json").read_text(encoding="utf-8"))
     version = decision["models"][CHAMPION]["version"]
     model = load(connect(), version)
-    cutoff = float(model.tags["decision_cutoff"])
-    money = Economics(
-        float(model.tags["decision_gain_per_good"]), float(model.tags["decision_cost_per_bad"])
-    )
+    cutoff, money = recorded_decision(model.tags)
     training = json.loads(
         (REPORTS.parent / "training" / f"train_{options.as_of}.json").read_text(encoding="utf-8")
     )
