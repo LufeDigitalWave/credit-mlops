@@ -5,6 +5,7 @@ description = "End-to-end MLOps pipeline for credit risk (portfolio project)"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "feast[redis]==0.68.0",
     # <3: feast 0.68.0, needed from the next phase, does not accept pandas 3.
     "pandas>=2.3,<3",
     "pyarrow>=17",
@@ -39,13 +40,14 @@ select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["data", "scripts", "tests"]
+files = ["data", "features", "scripts", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["pyarrow.*"]
+module = ["pyarrow.*", "feast.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "--strict-markers"
+addopts = "--strict-markers -m 'not integration'"
+markers = ["integration: needs the Docker Compose services (Redis)"]
