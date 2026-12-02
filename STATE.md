@@ -1,11 +1,11 @@
 # Estado corrente
 
-Atualizado em 01/12/2026.
+Atualizado em 02/12/2026.
 
-- **Fase:** 9 concluída (versão 1.1.0 em `main`). Não há fase planejada em aberto.
+- **Fase:** 9 concluída (versão 1.1.0 em `main`; a 1.1.1 está no branch `sprint/9-fixed-text-default`, com merge pendente pelo gate). Não há fase planejada em aberto.
 - **Split:** aceito em 30/11/2026 (D0 em 2016-01).
 - **Modelo de crédito:** `credit-risk` no MLflow; `champion` = versão 7 (LightGBM, promovida em T2); versão 2 é a campeã anterior.
-- **Modelo de linguagem:** `qwen3.5:4b` no Ollama 0.40.16, opcional (perfil `llm`), digest em `explain/model.lock.json`; padrão de `explain.run` pela regra do ADR-0016.
+- **Modelo de linguagem:** `qwen3.5:4b` no Ollama 0.40.16, opcional (perfil `llm`), digest em `explain/model.lock.json`; fora do padrão de `explain.run` por decisão de 02/12 (ADR-0016); usar com `--model`.
 - **Aguardando revisão (não bloqueia):** ADRs 0003, 0004, 0007, 0008 e 0010 a 0016; linha de stack do `AGENTS.md`.
 - **Dados:** `data/raw/` e `data/processed/` existem só neste disco; recriáveis pelos comandos do README.
 - **Serviços:** parados ao fim da Fase 9, com volumes preservados. `docker compose up -d --wait` volta ao mês 2016-01 carregado; o modelo de linguagem sobe e para com `--profile llm` (o `docker compose stop` simples não o alcança).

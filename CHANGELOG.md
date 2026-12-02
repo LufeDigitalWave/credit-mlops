@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 (2026-12-02)
+
+### Alterado
+- `explain.run` volta ao texto fixo como padrão; o modelo de linguagem fica como opção (`--model`). Ele passou no limiar, mas acrescenta pouco para o custo (ADR-0016).
+
 ## 1.1.0 (2026-12-01)
 
 ### Adicionado

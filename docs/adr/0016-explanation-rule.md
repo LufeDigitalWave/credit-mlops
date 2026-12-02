@@ -38,6 +38,14 @@ Recusas: `t05` omitiu um valor; `t23` trocou "contas de crédito abertas" por "t
 
 Pelo item 6, `use_model = true`. A leitura das respostas mostra que o modelo segue o sentido recebido mesmo quando ele contraria a intuição, e que escreve quase o texto fixo, com um erro de concordância aceito (`t04`). O benefício sobre o texto fixo é pequeno para o custo.
 
+## Decisão posterior: o texto fixo é o padrão (02/12/2026, aceita pelo Luiz)
+
+O modelo passou no item 6, e o limiar e o resultado acima continuam valendo. Mesmo assim `use_model` volta a `false`, e o modelo fica como opção (`--model`).
+
+O critério media fidelidade e não exigia ganho sobre o texto fixo. As respostas mostram um texto quase igual ao fixo, com um erro de concordância aceito, a um custo de cerca de 20 s por pedido, 6 GB de RAM e um serviço sem autenticação no ar. Este é um critério acrescentado depois do resultado, e fica registrado como tal.
+
+Numa próxima avaliação, o modelo só vira padrão se, além do item 6, vencer o texto fixo numa leitura humana com critério escrito antes.
+
 ## Alternativas consideradas
 - Só o texto fixo: é o baseline; não cobre o pedido de LLMOps, mas continua sendo a resposta quando o modelo falha.
 - Modelo juiz: segundo texto não verificado sobre o primeiro.
