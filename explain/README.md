@@ -15,8 +15,8 @@ Usar, com o volume somente leitura:
 
 ```bash
 docker compose --profile llm up -d --wait ollama
-uv run python -m explain.run --loan-id 70600297              # o padrão de settings.toml
-uv run python -m explain.run --loan-id 70600297 --no-model   # só o texto fixo
+uv run python -m explain.run --loan-id 70600297 --model      # texto do modelo
+uv run python -m explain.run --loan-id 70600297              # o padrão: texto fixo, sem o contêiner
 REPORTS_DIR=reports/local uv run python -m explain.evaluate --split dev
 uv run pytest -m llm
 docker compose --profile llm stop ollama

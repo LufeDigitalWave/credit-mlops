@@ -50,7 +50,8 @@ Uma sprint por fase, em sequência (ADR-0009). Cada uma termina com evidência e
 - Sem remoto: o CI nunca rodou e o repositório só existe neste disco.
 - ADRs 0003, 0004, 0007, 0008, 0010, 0011, 0012, 0013, 0014, 0015 e 0016 aguardam revisão do Luiz.
 - `AGENTS.md` ainda não cita o Ollama na linha de stack; mudar o documento depende do ok do Luiz.
-- Manter o modelo de linguagem como padrão é decisão a revisar: passou no limiar, mas acrescenta pouco ao texto fixo.
+- Modelo de linguagem fora do padrão (02/12): para voltar, precisa vencer o texto fixo numa leitura humana com critério escrito antes (ADR-0016).
 - Sem explicação para a regressão logística (rollback).
+- Remover a exceção `exclude-newer-package` do `semver` quando o `exclude-newer` geral passar de 26/11 (ADR-0007).
 - Antes de um primeiro push: o histórico tem um caminho do perfil local em versões antigas de `proxima-conversa/PROMPT.md` e o e-mail pessoal nos metadados dos commits. Reescrever histórico é decisão do Luiz.
 - Contêineres alcançam as portas do host por `host.docker.internal`; fechar isso pede autenticação nos serviços.

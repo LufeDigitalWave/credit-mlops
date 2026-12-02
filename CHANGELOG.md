@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 (2026-12-02)
+
+### Alterado
+- `explain.run` volta ao texto fixo como padrão; o modelo de linguagem fica como opção (`--model`). Ele passou no limiar, mas acrescenta pouco para o custo (ADR-0016).
+
+### Segurança
+- `semver` 3.1.3 (CVE-2026-140095, via Prefect), com exceção ao prazo de duas semanas só para esse pacote (ADR-0007).
+
 ## 1.1.0 (2026-12-01)
 
 ### Adicionado

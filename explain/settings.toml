@@ -1,4 +1,4 @@
-# Whether `explain.run` asks the language model by default. ADR-0016: only if the
-# reserved golden cases met the threshold (reports/explain/eval_test.json: 29 of 30).
+# Whether `explain.run` asks the language model by default. It met the ADR-0016
+# threshold (29 of 30) and is still off: it adds too little to the fixed text for its cost.
 # `--model` and `--no-model` override it.
-use_model = true
+use_model = false

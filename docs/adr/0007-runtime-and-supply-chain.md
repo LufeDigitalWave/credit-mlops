@@ -22,3 +22,7 @@ Prova descartável (fora do repositório): `feast apply`, point-in-time join com
 - A imagem da API (Fase 5) precisa instalar `libgomp1`.
 - A prova do Feast foi mínima; a Fase 2 repete a paridade com as features reais e vira teste.
 - `pandas` fica abaixo de 3.
+
+## Exceção ao prazo (02/12/2026, aprovada pelo Luiz)
+
+`semver` 3.1.3, de 26/11, entra antes das duas semanas para corrigir a CVE-2026-140095. `exclude-newer-package` limita a exceção a esse pacote, com corte que deixa de fora a 3.2.0, do mesmo dia. Remover quando o `exclude-newer` geral passar de 26/11.

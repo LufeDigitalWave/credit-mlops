@@ -44,6 +44,9 @@ package = false
 default-groups = ["dev", "monitoring", "pipelines"]
 # Supply-chain cool-down: ignore releases younger than two weeks. Move forward on purpose.
 exclude-newer = "2026-11-16T00:00:00Z"
+# Exception approved on 2026-12-02 for the fix of CVE-2026-140095, released 2026-11-26.
+# Remove it once exclude-newer moves past that date.
+exclude-newer-package = { semver = "2026-11-26T12:00:00Z" }
 
 [tool.ruff]
 line-length = 100

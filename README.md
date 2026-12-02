@@ -249,7 +249,7 @@ Uma das 29 respostas aceitas pela regra registrada trocava o nome de um fator ("
 
 Cinco casos repetidos deram a mesma saída. Em CPU, cada pedido levou 18,3 s no p50 e 24,3 s no p95 no conjunto de desenvolvimento (8 casos); na rodada reservada, com a máquina ocupada por testes, 21,8 e 33,3 s.
 
-A taxa de aprovação mede obediência às regras e não diz se o texto é útil. Com o prompt e a conferência que o tornam verificável, o modelo escreve quase o texto fixo: junta tudo em uma frase, põe o artigo e às vezes começa com "Neste cálculo", a um custo de cerca de 20 segundos por pedido. Uma frase aceita ainda tem erro de concordância ("Os total de contas de crédito"). Pela regra escrita antes, o modelo é o padrão; `use_model = false` em `explain/settings.toml` volta ao texto fixo.
+A taxa de aprovação mede obediência às regras e não diz se o texto é útil. Com o prompt e a conferência que o tornam verificável, o modelo escreve quase o texto fixo: junta tudo em uma frase, põe o artigo e às vezes começa com "Neste cálculo", a um custo de cerca de 20 segundos por pedido. Uma frase aceita ainda tem erro de concordância ("Os total de contas de crédito"). O modelo passou no limiar e mesmo assim não é o padrão: o ganho sobre o texto fixo não paga o custo. Essa decisão veio depois do resultado e está registrada no ADR-0016. Para pedir o texto do modelo, use `--model`.
 
 ## Limitações
 
