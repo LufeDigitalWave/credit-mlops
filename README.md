@@ -133,7 +133,13 @@ Em janeiro de 2016 entra em serviço uma regressão logística (versão 2). O mo
 | O mesmo controle com drift injetado (simulado) | 1,061 | `dti`, `fico_mean`, `app_purpose` (as três alteradas) | sim |
 | Meses reais de 2016 a 2018 | 0,011 a 0,147 | `pub_rec` em 19 meses, `revol_util` em 15, `loan_amnt` em 13 | 34 de 36 |
 
-![PSI por mês de produção](reports/monitoring/v2/psi_series.png)
+![PSI por mês de produção](reports/images/drift-series.png)
+
+O mesmo monitor no controle, sem drift e com o drift injetado (simulado), no relatório do Evidently:
+
+| Sem drift | Com drift injetado |
+|---|---|
+| ![Relatório do Evidently sem drift](reports/images/evidently-control.png) | ![Relatório do Evidently com drift injetado](reports/images/evidently-injected.png) |
 
 ### Alerta
 
@@ -149,6 +155,14 @@ O alerta dispara o treino de um candidato, que passa por um portão ([ADR-0014](
 | 2017-11 | 2014-03 a 2014-06 (49.471) | 0,6254 | 0,6551 | 0,0297 (0,0260 a 0,0339) | promovido |
 
 Em 2016-01 quase não havia rótulo novo, e as safras do portão eram as mesmas em que o modelo em serviço tinha sido escolhido, o que o favorece. Em 2017-11 um LightGBM (versão 7) venceu e a API passou a servi-lo sem reinício.
+
+As duas decisões, em linhas selecionadas dos `flow.log` gravados, desenhadas como imagem:
+
+![Linhas do flow.log: candidato recusado em 2016-01](reports/images/gate-refused.png)
+
+![Linhas do flow.log: candidato promovido em 2017-11](reports/images/gate-promoted.png)
+
+![Execução do flow de 2017-11 no Prefect](reports/images/prefect-run.png)
 
 ### Depois
 
@@ -204,11 +218,17 @@ As regras de escolha foram escritas antes do primeiro treino ([ADR-0010](docs/ad
 
 A diferença na seleção não passava do ruído, então ficou o modelo mais simples. A fatia de seleção também serviu para escolher; o número independente é o do backtest, onde o LightGBM aparece 0,0035 melhor. Geografia ficou de fora. Ver o [model card](docs/model-card.md).
 
+![Os dois candidatos de 2016-01 comparados no MLflow](reports/images/mlflow-compare.png)
+
+![Registro no MLflow: a versão 7 com o alias champion](reports/images/mlflow-registry.png)
+
+![Calibração da regressão logística na fatia de seleção](reports/images/reliability.png)
+
 ## Decisão por lucro
 
 Parâmetros medidos nos resultados conhecidos em 2016-01: US$ 1.568,21 de ganho por bom pagador aprovado e US$ 4.224,66 de custo por mau. Aprova quando a probabilidade de inadimplência é no máximo o corte ([ADR-0011](docs/adr/0011-decision-by-profit.md)).
 
-![Curva de lucro](reports/decision/profit_curve_2016-01_champion.png)
+![Lucro por ponto de corte do modelo de 2016-01, na fatia de seleção](reports/images/profit-curve.png)
 
 | Versão 2, corte 0,257 | Aprova | Lucro no corte | Aprovando todos |
 |---|---|---|---|
@@ -250,6 +270,10 @@ Latência da versão 7 medida por `serving.loadtest` (`reports/serving/latency_v
 | 32 | 526,2 | 678,0 | 722,4 | 58,9 |
 
 Com uma requisição por vez a tabela mostra latência; com 8 e 32, fila num processo só. A mesma versão, medida antes da troca do carregador (via pyfunc), deu p50 de 28,7 ms e 32,3 requisições por segundo (`latency_v7_2016-01.json`). É uma execução de cada, e a causa da diferença não foi isolada.
+
+![Painel da API no Grafana durante um teste de carga](reports/images/grafana-api.png)
+
+A imagem é de uma execução do teste de carga em 02/12/2026; os números dela são daquele instante, e a latência citada acima é a do relatório.
 
 ## Explicação do score
 

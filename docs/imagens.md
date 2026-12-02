@@ -1,6 +1,8 @@
 # Imagens para capturar
 
-Suba tudo (`docker compose up -d --wait`) e siga o README antes. Salve em `reports/images/` com o nome sugerido.
+Capturadas em 02/12/2026 com um navegador sem interface (`playwright-cli`) contra a pilha local, e salvas em `reports/images/`. As imagens 1, 7 e 10 são cópias dos arquivos gravados; a 6 desenha linhas selecionadas dos `flow.log`; o teste de carga da 9 gravou o relatório em `reports/local/`. A 11 não foi capturada: com os valores escondidos ela mostraria pouco, e o README já traz a resposta do modelo a um caso escrito à mão.
+
+Para refazer: `docker compose up -d --wait`, seguir o README e salvar com o nome sugerido.
 
 | # | Imagem | Onde | Nome sugerido |
 |---|---|---|---|
