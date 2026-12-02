@@ -77,6 +77,8 @@ O workflow nunca rodou. No WSL, a partir de um clone limpo da cópia, rodam na o
 
 ## Verificação antes do primeiro push
 
+V1 a V5: `uv run python -m scripts.scan_publication` (na cópia, com `--emails-from` apontando para o original). Cada id encontrado é lido antes de aceitar.
+
 | # | Conferência | Passa quando |
 |---|---|---|
 | V1 | Autor e committer de todos os commits | só o endereço noreply |

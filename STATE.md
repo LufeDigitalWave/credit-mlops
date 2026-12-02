@@ -2,7 +2,7 @@
 
 Atualizado em 02/12/2026.
 
-- **Fase:** 9 concluída (versão 1.1.1 em `main`). Sprint 10 (publicação) em andamento na branch `sprint/10-publication`, tasks 10.1 (ADRs) e 10.2 (ADR-0017 e `AGENTS.md`, ok A1) concluídas; próxima: 10.3, varredura. Ver `docs/publication.md`.
+- **Fase:** 9 concluída (versão 1.1.1 em `main`). Sprint 10 (publicação) em andamento na branch `sprint/10-publication`, tasks 10.1 a 10.3 concluídas (ADRs, ADR-0017 com ok A1, varredura); próximas: 10.4 (licença) e 10.5 (post-mortem). Evidência em `docs/changes/2026-12-02-sprint-10.md`. Ver `docs/publication.md`.
 - **Split:** aceito em 30/11/2026 (D0 em 2016-01).
 - **Modelo de crédito:** `credit-risk` no MLflow; `champion` = versão 7 (LightGBM, promovida em T2); versão 2 é a campeã anterior.
 - **Modelo de linguagem:** `qwen3.5:4b` no Ollama 0.40.16, opcional (perfil `llm`), digest em `explain/model.lock.json`; fora do padrão de `explain.run` por decisão de 02/12 (ADR-0016); usar com `--model`.
