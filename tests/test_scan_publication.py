@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.scan_publication import Finding, scan
+from scripts.scan_publication import Finding, load_baseline, scan, unaccepted
 
 # Made up: a real id here would be one more thing the scan reports.
 LOAN_ID = 987650321
@@ -58,3 +58,49 @@ def test_a_forbidden_email_is_found_in_the_commit_metadata(repo: Path) -> None:
 
 def test_nothing_forbidden_means_no_finding(repo: Path) -> None:
     assert scan(repo, {42424242}, user="nobody", emails=["other@example.invalid"]) == []
+
+
+def test_a_reviewed_number_is_accepted_only_in_the_file_it_was_reviewed_in(repo: Path) -> None:
+    findings = scan(repo, {LOAN_ID}, user=USER, emails=[])
+
+    assert not where(unaccepted(findings, {("rows.csv", LOAN_ID)}), "loan_id")
+    assert where(unaccepted(findings, {("other.csv", LOAN_ID)}), "loan_id") == {"rows.csv"}
+
+
+def test_a_path_or_an_email_can_never_be_accepted(repo: Path) -> None:
+    findings = scan(repo, set(), user=USER, emails=[EMAIL])
+    everything = {(finding.path, finding.number) for finding in findings}
+
+    assert unaccepted(findings, everything) == findings
+
+
+def test_a_file_size_in_the_lockfile_is_not_an_id(repo: Path) -> None:
+    lock = f'sdist = {{ url = "x", size = {LOAN_ID} }}\nid = {LOAN_ID + 1}\n'
+    (repo / "uv.lock").write_text(lock, encoding="utf-8")
+    git(repo, "add", "uv.lock")
+    git(repo, "commit", "-q", "-m", "lock")
+
+    findings = scan(repo, {LOAN_ID, LOAN_ID + 1}, user=USER, emails=[])
+
+    assert {f.number for f in findings if f.path == "uv.lock"} == {LOAN_ID + 1}
+
+
+def test_the_identity_on_an_annotated_tag_is_read(repo: Path) -> None:
+    tagger = "tagger@example.invalid"
+    git(repo, "-c", f"user.email={tagger}", "tag", "-a", "v1", "-m", "release")
+
+    findings = scan(repo, set(), user=USER, emails=[tagger])
+
+    assert where(findings, "email") == {"<tag object>"}
+
+
+def test_the_baseline_file_accepts_what_it_lists_and_itself(tmp_path: Path) -> None:
+    path = tmp_path / "baseline.toml"
+    path.write_text(
+        f'[[accepted]]\npath = "a.md"\nnumber = {LOAN_ID}\nreason = "example"\n', encoding="utf-8"
+    )
+
+    assert load_baseline(path, name="scripts/b.toml") == {
+        ("a.md", LOAN_ID),
+        ("scripts/b.toml", LOAN_ID),
+    }

@@ -77,7 +77,7 @@ O workflow nunca rodou. No WSL, a partir de um clone limpo da cópia, rodam na o
 
 ## Verificação antes do primeiro push
 
-V1 a V5: `uv run python -m scripts.scan_publication` (na cópia, com `--emails-from` apontando para o original). Cada id encontrado é lido antes de aceitar.
+V1 a V5: `uv run python -m scripts.scan_publication` (na cópia, com `--emails-from` apontando para o original). Cada id encontrado é lido; só entra em `scripts/scan_baseline.toml` o que não for vazamento. Na cópia, a varredura precisa sair com código 0.
 
 | # | Conferência | Passa quando |
 |---|---|---|

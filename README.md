@@ -10,7 +10,7 @@ Projeto de portfólio. **Não serve para decidir crédito de ninguém.** As nove
 |---|---|---|
 | Discriminação do primeiro modelo, a posteriori (510.296 empréstimos) | AUC 0,6333: modesta, sem usar a nota nem os juros da plataforma | `training.backtest`, [modelo](#modelo) |
 | API contra o lote no mês servido (22.675 pedidos) | nenhuma decisão diferente | `reports/serving/parity_v7_2016-01.json` |
-| Vazamento de informação do futuro | nenhuma coluna vazada; as três features armadilha são pegas | `features.audit`, [prova](#prova-contra-vazamento) |
+| Vazamento de informação do futuro | nenhuma coluna vazada nas features construídas e as três armadilhas pegas; em 10 das 18 do modelo a data de referência é suposição ([ADR-0003](docs/adr/0003-feature-allowlist.md)) | `features.audit`, [prova](#prova-contra-vazamento) |
 | Retreino com portão, em duas datas simuladas | um candidato recusado e um promovido; o promovido separa melhor e calibra pior depois | `pipelines.retrain` e `pipelines.hindsight`, [drift](#a-história-do-drift) |
 | O que não deu certo: o corte por lucro de 2016-01 | no período seguinte rendeu US$ 4,5 milhões a menos que aprovar todos | `decision.backtest`, [decisão](#decisão-por-lucro) |
 | O que não deu certo: o alerta de drift | toca em 34 dos 36 meses | `monitoring.drift`, [ADR-0013](docs/adr/0013-drift-rule.md) |
