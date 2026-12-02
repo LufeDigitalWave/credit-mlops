@@ -98,8 +98,9 @@ Abrir o repositório sem login, conferir README, imagens e execução do CI, e c
 
 ## Decisões ainda abertas (não travam o início)
 
+Decidido pelo Luiz em 02/12/2026: o aviso de copyright da MIT leva "Lufe Digital Wave", e o id real de empréstimo usado nos exemplos de comando fica (é só o identificador, sem valor do pedido ao lado).
+
 | Decisão | Recomendação |
 |---|---|
-| Nome no aviso de copyright da MIT | o mesmo nome de autor dos commits |
 | Trailer de coautoria do Claude nos commits | manter, pois descreve como o projeto foi feito |
 | Espelho na VPS | fora desta sprint, registrado como dívida |

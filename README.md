@@ -142,7 +142,7 @@ A versão 7 separa melhor e calibra pior. O corte dela supera aprovar todos em 0
 
 Nos 13 meses de 2017-12 a 2018-12, o PSI do score da versão 2 ficou acima do limite em todos, e o da versão 7 em nenhum. Mesmo assim o alerta continuou nos 13 meses para as duas. Na versão 7 ele vem só das colunas, porque o retreino com dados de 2014 não muda o que chega em 2018.
 
-`pipelines.rollback` devolveu o serviço à versão 2, a API acompanhou em 26 segundos (`reports/pipelines/t2-2017-11/rollback_drill.json`) e a versão 7 foi restaurada em seguida. Cada movimento está em `reports/pipelines/promotions.jsonl`. O modelo de [post-mortem](docs/post-mortem.md) é para preencher com uma execução sua.
+`pipelines.rollback` devolveu o serviço à versão 2, a API acompanhou em 26 segundos (`reports/pipelines/t2-2017-11/rollback_drill.json`) e a versão 7 foi restaurada em seguida. Cada movimento está em `reports/pipelines/promotions.jsonl`. Uma falha real achada no desenvolvimento está contada no [post-mortem](docs/post-mortem.md).
 
 ## Prova contra vazamento
 
@@ -264,6 +264,10 @@ A taxa de aprovação mede obediência às regras e não diz se o texto é útil
 - O workflow de CI está escrito e nunca rodou: o repositório não tem remoto.
 - A sequência de comandos acima nunca foi executada inteira, do zero, em outra máquina.
 
+## Licença
+
+Código sob a licença [MIT](LICENSE). O dataset não faz parte do repositório nem dessa licença: é o `wordsforthewise/lending-club` do Kaggle, declarado como CC0 por quem o publicou ([data card](docs/data-card.md)). O id de empréstimo nos exemplos de comando é um identificador desse dataset.
+
 ## Documentos
 
-[Especificação](docs/spec.md) · [Arquitetura](docs/architecture.md) · [Decisões](docs/adr) · [Avaliação e golden dataset](docs/eval-plan.md) · [Model card](docs/model-card.md) · [Riscos](docs/threat-model.md) · [Imagens para capturar](docs/imagens.md) · [Mudanças](CHANGELOG.md)
+[Especificação](docs/spec.md) · [Arquitetura](docs/architecture.md) · [Decisões](docs/adr) · [Avaliação e golden dataset](docs/eval-plan.md) · [Model card](docs/model-card.md) · [Riscos](docs/threat-model.md) · [Post-mortem](docs/post-mortem.md) · [Imagens para capturar](docs/imagens.md) · [Mudanças](CHANGELOG.md)
