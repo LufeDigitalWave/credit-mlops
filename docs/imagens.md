@@ -14,6 +14,6 @@ Suba tudo (`docker compose up -d --wait`) e siga o README antes. Salve em `repor
 | 8 | Execução do flow | http://127.0.0.1:4200, Runs: abra uma execução `retrain-on-drift` | `prefect-run.png` |
 | 9 | Painel da API | http://127.0.0.1:3000 enquanto `uv run python -m serving.loadtest` roda | `grafana-api.png` |
 | 10 | Calibração | arquivo pronto: `reports/training/reliability_logistic.png` | `reliability.png` |
-| 11 | Explicação de uma decisão | terminal com `uv run python -m explain.run --loan-id <id>`, perfil `llm` no ar; esconda o id e os valores antes de publicar | `explanation.png` |
+| 11 | Explicação de uma decisão | terminal com `uv run python -m explain.run --loan-id <id>`, perfil `llm` no ar; esconda os valores antes de publicar: o id é público, e valores ao lado dele publicariam uma linha do dataset | `explanation.png` |
 
 Antes de publicar qualquer imagem: nada de dado de linha individual, caminho do seu usuário ou outra aba aberta.

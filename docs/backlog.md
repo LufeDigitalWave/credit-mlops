@@ -53,7 +53,7 @@ Desenho e aprovações em [publication.md](publication.md). Ordem obrigatória; 
 | 10.6 | Imagens capturadas pelo Luiz e no README | `reports/images/`, `README.md` | 10.4 | só links para arquivos que existem; regras de `docs/imagens.md` | dado visível na tela | Luiz captura |
 | 10.7 | Primeira tela do README para leitura de cinco minutos | `README.md` | 10.5, 10.6 | problema, resultado, o que é simulado e como rodar logo no começo; todo número com comando | promessa sem evidência | leitura |
 | 10.8 | Fechar a linhagem original | `CHANGELOG.md` (1.2.0), `docs/changes/` | 10.2 a 10.7 | gate verde, revisão do diff, `/security-review`, merge em `main` e tag `v1.2.0` | gate lento | não |
-| 10.9 | Copiar e reescrever; tabela de hashes | na cópia: `.gitignore`, `docs/history-rewrite.md` | 10.8 | V1 a V4 e V7 a V10 passam; V5 e V6 repetidas na cópia | corte incompleto | A2, A3 |
+| 10.9 | Copiar e reescrever; tabela de hashes | na cópia: `.gitignore`, `docs/history-rewrite.md` | 10.8 | antes: varredura com lista revisada de coincidências aceitas, que falha sempre em e-mail ou caminho, e lendo objetos de tag (ou tag leve); V1 a V4 e V7 a V10 passam; V5 e V6 repetidas na cópia | corte incompleto | A2, A3 |
 | 10.10 | Ensaio do CI no WSL e gate na cópia | `docs/changes/` na cópia | 10.9 | passos sem serviço verdes no clone limpo; gate com o stack subido pela cópia | volumes compartilhados | não |
 | 10.11 | Repositório privado, primeiro push e CI | `.github/workflows/ci.yml` | 10.10 | execução verde no commit enviado | primeira execução em Linux pode falhar | A4 |
 | 10.12 | Trocar as frases de "CI nunca rodou" pela evidência | `README.md`, `ci.yml`, `STATE.md`, `docs/backlog.md` | 10.11 | link da execução citado | afirmar antes de rodar | A4 |

@@ -4,7 +4,7 @@ Achado durante o desenvolvimento, em 30/11/2026. Não houve produção, usuário
 
 ## Resumo
 
-Carregar de novo o Redis por cima de uma carga anterior não trocava as linhas cujo carimbo de data não fosse mais novo que o gravado. Nenhum erro aparecia. Treino e lote leriam o valor certo no offline, e a API pontuaria com o antigo. A conferência de paridade entre offline e online pegou o problema.
+Carregar de novo o Redis por cima de uma carga anterior não trocava as linhas cujo carimbo de data não fosse mais novo que o gravado. Nenhum erro aparecia. A conferência de paridade entre offline e online pegou o problema. A consequência, não observada porque a API ainda não existia na Fase 2: treino leria o valor certo no offline e um serving sobre o Redis pontuaria com o antigo.
 
 ## Como apareceu
 
@@ -41,7 +41,7 @@ O mesmo comportamento atinge três situações comuns aqui: coluna nova ou renom
 
 - Nada no Feast avisou: a materialização terminava com sucesso.
 - A paridade da Fase 2 é uma amostra de 1.000 pedidos.
-- Durante a reconstrução o online fica vazio. A API responde 503 enquanto o mês carregado não está gravado ([ADR-0012](adr/0012-serving.md)), e a revisão do release ainda achou a carga marcada como servida antes da paridade, depois corrigida ([Fase 8](changes/2026-12-01-fase-8.md)).
+- Durante a reconstrução o online fica vazio. A API responde 503 enquanto o mês carregado não está gravado ([ADR-0012](adr/0012-serving.md)), e a revisão do release ainda achou a carga marcada como servida antes da paridade, corrigida no commit `cde593c` ([changelog](../CHANGELOG.md), 1.0.0).
 
 ## Limite da solução
 
