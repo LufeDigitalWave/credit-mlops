@@ -4,6 +4,30 @@ Um pipeline de MLOps para risco de crédito que roda inteiro em uma máquina: fe
 
 Projeto de portfólio. **Não serve para decidir crédito de ninguém.** As nove fases estão prontas; a última, que explica o score com um modelo de linguagem local, é opcional.
 
+## Em um minuto
+
+| O que se mediu | Resultado | De onde vem |
+|---|---|---|
+| Discriminação do primeiro modelo, a posteriori (510.296 empréstimos) | AUC 0,6333: modesta, sem usar a nota nem os juros da plataforma | `training.backtest`, [modelo](#modelo) |
+| API contra o lote no mês servido (22.675 pedidos) | nenhuma decisão diferente | `reports/serving/parity_v7_2016-01.json` |
+| Vazamento de informação do futuro | nenhuma coluna vazada; as três features armadilha são pegas | `features.audit`, [prova](#prova-contra-vazamento) |
+| Retreino com portão, em duas datas simuladas | um candidato recusado e um promovido; o promovido separa melhor e calibra pior depois | `pipelines.retrain` e `pipelines.hindsight`, [drift](#a-história-do-drift) |
+| O que não deu certo: o corte por lucro de 2016-01 | no período seguinte rendeu US$ 4,5 milhões a menos que aprovar todos | `decision.backtest`, [decisão](#decisão-por-lucro) |
+| O que não deu certo: o alerta de drift | toca em 34 dos 36 meses | `monitoring.drift`, [ADR-0013](docs/adr/0013-drift-rule.md) |
+
+**Real:** os empréstimos (dataset público do Lending Club) e a mudança neles ao longo do tempo. **Simulado:** o relógio de produção e o drift injetado no controle. **Não existe:** usuário, nuvem ou produção; tudo roda numa máquina.
+
+**Para olhar o código sem baixar o dado** (testes que não precisam de dataset nem de serviços):
+
+```bash
+uv sync --frozen
+uv run pytest
+```
+
+Em 02/12/2026, num clone limpo: 404 passaram, 3 são falhas esperadas (as armadilhas de vazamento) e 4 ficam de fora por precisarem de serviços ou do modelo de linguagem; cerca de 6 minutos nesta máquina.
+
+Para reproduzir os resultados, ver [Como rodar](#como-rodar). Para entender as escolhas, as [decisões](docs/adr) e o [post-mortem](docs/post-mortem.md) de uma falha real.
+
 ## O problema
 
 Um modelo de crédito pode errar de formas que um AUC bonito não mostra:
