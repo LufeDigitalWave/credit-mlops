@@ -1,6 +1,6 @@
 # ADR-0014: portão de promoção, escrito antes do primeiro retreino
 
-- **Status:** proposta (aplicada; ver ADR-0009)
+- **Status:** aceita (Luiz, 02/12/2026; aplicada antes do aceite, ver ADR-0009)
 - **Data:** 2026-12-01
 - **Decisor:** Luiz
 
@@ -45,3 +45,14 @@ Rodam nessa ordem no registro real, e o desfecho é relatado como sair. A campe�
 ## Depois da execução (01/12/2026)
 
 T1 foi recusado e T2 promovido com os dados reais, então o cenário simulado não foi necessário. O código dele (modelo `credit-risk-demo` e treino em amostra), que nunca tinha rodado, foi removido.
+
+## Números dos dois cenários (nota do aceite, 02/12/2026)
+
+| Cenário | Linhas no portão | Ganho de AUC (intervalo de 95%) | Mudança no erro de calibração | Desfecho |
+|---|---|---|---|---|
+| T1, 2016-01 | 13.531 | -0,0011 (-0,0027 a 0,0005) | +0,0068 | recusado |
+| T2, 2017-11 | 49.471 | 0,0297 (0,0260 a 0,0339) | -0,0086 | promovido |
+
+Relatórios em `reports/pipelines/<cenário>/decision.json`.
+
+A posteriori, em 317.841 empréstimos de 2014-07 a 2015-10, a versão promovida tem AUC 0,6592 contra 0,6346, e erro de calibração **pior**: 0,0199 contra 0,0103 (`reports/pipelines/t2-2017-11/hindsight.json`). O sinal da calibração no portão não se repetiu depois. A diferença, de 0,0096, fica perto do limite de 0,01, e o limite não é mudado em vista deste resultado.
