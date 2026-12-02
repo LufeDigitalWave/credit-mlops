@@ -2,7 +2,7 @@
 
 Atualizado em 02/12/2026.
 
-- **Fase:** 9 concluída (versão 1.1.0 em `main`; a 1.1.1 está no branch `sprint/9-fixed-text-default`, com merge pendente pelo gate). Não há fase planejada em aberto.
+- **Fase:** 9 concluída (versão 1.1.1 em `main`). Não há fase planejada em aberto.
 - **Split:** aceito em 30/11/2026 (D0 em 2016-01).
 - **Modelo de crédito:** `credit-risk` no MLflow; `champion` = versão 7 (LightGBM, promovida em T2); versão 2 é a campeã anterior.
 - **Modelo de linguagem:** `qwen3.5:4b` no Ollama 0.40.16, opcional (perfil `llm`), digest em `explain/model.lock.json`; fora do padrão de `explain.run` por decisão de 02/12 (ADR-0016); usar com `--model`.
