@@ -273,7 +273,7 @@ Com uma requisição por vez a tabela mostra latência; com 8 e 32, fila num pro
 
 ![Painel da API no Grafana durante um teste de carga](reports/images/grafana-api.png)
 
-A imagem é de uma execução do teste de carga em 02/12/2026; os números dela são daquele instante, e a latência citada acima é a do relatório.
+A imagem é de uma execução do teste de carga em 02/12/2026 e mostra aquele instante. Essa execução foi mais lenta que a da tabela: com um cliente, p50 de 37,7 ms e 24,8 requisições por segundo, sem erro (`reports/serving/latency_v7_2016-01_2026-12-02.json`). O navegador da captura rodava na mesma máquina; a causa não foi isolada.
 
 ## Explicação do score
 
