@@ -1,6 +1,6 @@
 # ADR-0017: repositório público a partir de uma cópia reescrita
 
-- **Status:** proposta
+- **Status:** aceita (Luiz, 02/12/2026)
 - **Data:** 2026-12-02
 - **Decisor:** Luiz
 

@@ -3,11 +3,11 @@
 - **Nível:** N1 (portfólio, sem usuário real nem dado real de cliente). Aprovado por Luiz em 30/11/2026, com práticas de N2 pedidas por ele: CI, segurança, observabilidade e governança.
 - **O que é:** pipeline de MLOps ponta a ponta para risco de crédito, demonstrável localmente.
 - **Quem usa:** avaliadores do portfólio. No cenário simulado, um analista de crédito.
-- **Stack:** Python 3.12, uv, ruff, mypy, pytest, Feast, MLflow, LightGBM, FastAPI, Evidently, Prefect, Postgres, Redis, Prometheus, Grafana, Docker Compose.
+- **Stack:** Python 3.12, uv, ruff, mypy, pytest, Feast, MLflow, LightGBM, FastAPI, Evidently, Prefect, Postgres, Redis, Prometheus, Grafana, Docker Compose. Opcional: Ollama (modelo local, perfil `llm`).
 - **Produção:** não existe. Tudo roda local.
 - **Dados pessoais:** dataset público e anonimizado. Texto livre e identificadores de pessoa ficam fora das features.
 - **LLM:** nenhum até a Fase 9 (extensão local que só explica decisões; ver ADR-0006).
-- **Repositórios:** só local. Sem remoto por ordem do Luiz; é um desvio conhecido do mínimo N1.
+- **Repositórios:** GitHub, conta `LufeDigitalWave`, público ao fim da Sprint 10 (ADR-0017); até o corte não há remoto. Cada push e cada mudança de visibilidade pedem ok do Luiz. O espelho na VPS fica como lacuna conhecida do mínimo N1.
 
 ## Missão
 
@@ -51,4 +51,3 @@ Mostrar, com execução real e reproduzível, um modelo de crédito que não vaz
 - Avaliação e golden dataset: `docs/eval-plan.md`
 - Riscos: `docs/threat-model.md`
 - Estado corrente: `STATE.md`
-- Padrão do Luiz: `~/.claude/regras/padrao-engenharia.md` e `~/.claude/regras/ops/`
