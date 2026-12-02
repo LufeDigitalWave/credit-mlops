@@ -1,6 +1,6 @@
 # ADR-0010: protocolo de avaliação, escrito antes do primeiro treino
 
-- **Status:** proposta (aplicada; ver ADR-0009)
+- **Status:** aceita (Luiz, 02/12/2026; aplicada antes do aceite, ver ADR-0009)
 - **Data:** 2026-11-30
 - **Decisor:** Luiz
 
@@ -46,3 +46,8 @@ AUC conjunto muito acima de 0,75 na seleção ou no backtest é tratado como vaz
 - A seleção serve para escolher e para relatar o que se sabia na data; a medida independente é o backtest.
 - Grupos são testados um a um, sem interação entre eles.
 - Mudar regra depois de ver resultado exige novo ADR dizendo o que se viu.
+
+## Ordem no git (nota do aceite, 02/12/2026)
+
+- Este ADR entrou em `b70f732`, antes do commit em que o treino de D0 rodou (`4d9ea22`) e do relatório gravado. `training/protocol.py` e as regras de `training/split.py` e `training/model.py` não mudaram depois dos resultados; a função `gate_window`, acrescentada depois, serve ao ADR-0014.
+- O relatório `reports/training/train_2016-01.json` registra a árvore como suja (`dirty`). O que havia de não commitado naquela execução não foi guardado, então o commit sozinho não prova o código exato daquele treino.
