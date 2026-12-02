@@ -2,7 +2,7 @@
 
 Comportamento verificável, por capacidade. Stack e desenho ficam em [architecture.md](architecture.md). Se o rumo mudar, esta spec muda primeiro.
 
-Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 4; C6 na Fase 5; C7 na Fase 6; C8 na Fase 7; C9 na Fase 8; C10 na Fase 9.
+Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 4; C6 na Fase 5; C7 na Fase 6; C8 na Fase 7; C9 na Fase 8; C10 na Fase 9; C11 planejada (Sprint 10).
 
 ## Glossário
 
@@ -90,6 +90,16 @@ README como estudo de caso, post-mortem e lista de imagens. Cada número com o c
 - Avaliação com golden set próprio: 8 casos para o prompt, 30 reservados, limiar no ADR-0016.
 - Baixar pesos depende de ok do Luiz (dado em 01/12/2026 para `qwen3.5:4b`).
 - **Testes:** `tests/test_explain_*.py`; os que usam o modelo real têm o marcador `llm`.
+
+## C11. Publicação (Sprint 10)
+
+- **Ator:** avaliador sem acesso à máquina do autor.
+- **Comportamento:** abre o repositório sem convite; a primeira tela do README diz o problema, o resultado e o que é simulado; encontra a licença, as decisões com status definido, um post-mortem de uma falha real e uma execução do CI.
+- **Identidade:** nenhum commit, arquivo ou mensagem publicada leva o e-mail pessoal ou o caminho do perfil local. Hashes citados têm conversão para os novos.
+- **Dado:** nenhuma linha de empréstimo é publicada; o dataset continua fora do repositório.
+- **Exceção:** conferência que falha impede o push; CI vermelho impede tornar público; ADR recusado volta o assunto para decisão antes de publicar.
+- **Permissão:** cada push e a mudança de visibilidade pedem ok do Luiz.
+- **Como testar:** conferências V1 a V10 de [publication.md](publication.md) e a execução do CI.
 
 ## Fora de escopo
 
