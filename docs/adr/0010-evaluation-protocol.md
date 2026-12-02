@@ -49,5 +49,6 @@ AUC conjunto muito acima de 0,75 na seleção ou no backtest é tratado como vaz
 
 ## Ordem no git (nota do aceite, 02/12/2026)
 
+- A frase do alarme, "nenhuma coluna sozinha passa de 0,60", é arredondada: `fico_range_low` e `fico_range_high` medem 0,6013 (`reports/features/leakage_audit.json`). O alarme de 0,75 não muda.
 - Este ADR entrou em `b70f732`, antes do commit em que o treino de D0 rodou (`4d9ea22`) e do relatório gravado. `training/protocol.py` e as regras de `training/split.py` e `training/model.py` não mudaram depois dos resultados; a função `gate_window`, acrescentada depois, serve ao ADR-0014.
 - O relatório `reports/training/train_2016-01.json` registra a árvore como suja (`dirty`). O que havia de não commitado naquela execução não foi guardado, então o commit sozinho não prova o código exato daquele treino.

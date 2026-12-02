@@ -2,7 +2,7 @@
 
 Comportamento verificável, por capacidade. Stack e desenho ficam em [architecture.md](architecture.md). Se o rumo mudar, esta spec muda primeiro.
 
-Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 4; C6 na Fase 5; C7 na Fase 6; C8 na Fase 7; C9 na Fase 8; C10 na Fase 9; C11 planejada (Sprint 10).
+Status: C1 e C2 implementadas na Fase 1; C3 na Fase 2; C4 na Fase 3; C5 na Fase 4; C6 na Fase 5; C7 na Fase 6; C8 na Fase 7; C9 na Fase 8; C10 na Fase 9; C11 em andamento (Sprint 10).
 
 ## Glossário
 
