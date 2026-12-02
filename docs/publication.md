@@ -66,14 +66,14 @@ A versão do `git-filter-repo` é escolhida e lida no momento (A2), respeitando 
 | Item | No corte |
 |---|---|
 | Volumes do Docker | o Compose declara `name: credit-mlops`, então a cópia usa os mesmos volumes e redes. Parar o stack do original (`docker compose --profile llm stop`) antes de subir pela cópia |
-| `data/raw/`, `data/processed/` | copiar (não mover); a API monta `data/processed/feast` |
+| `data/raw/`, `data/processed/` | copiar (não mover); a API monta `data/processed/feast`. `data/processed/feast/feature_store.yaml` guarda caminho da pasta antiga: regenerar com `features.run` na cópia (não verificado) |
 | `.env` | não existe hoje; se surgir, copiar à mão e nunca versionar |
 | `.venv` | recriar com `uv sync --frozen` |
 | `proxima-conversa/` | copiar para a cópia, onde fica ignorada |
 | Memória do agente | é por pasta: registrar o novo caminho |
 
 ### CI
-O workflow nunca rodou. No WSL, a partir de um clone limpo da cópia, rodam na ordem os passos sem serviço: `uv sync --frozen`, `ruff check`, `ruff format --check`, `mypy`, `pytest` com cobertura, os dois `pip-audit`, `gitleaks` e `docker compose config`. O passo de integração com Redis e MLflow vazios **não** tem ensaio local: o nome fixo do projeto faria o Compose reaproveitar os volumes cheios, e apagá-los está fora. A primeira execução no repositório privado é a prova. O `uv` do WSL pode diferir do fixado no workflow; registrar as duas versões.
+O workflow nunca rodou. No WSL, a partir de um clone limpo da cópia, rodam na ordem os passos sem serviço: `uv sync --frozen`, `ruff check`, `ruff format --check`, `mypy`, `pytest` com cobertura, os dois `pip-audit`, `gitleaks` e `docker compose config`. O passo de integração pode ser ensaiado com `docker compose -p <nome temporário> up -d --build --wait redis mlflow`, que sobrepõe o `name:` do arquivo e cria volumes vazios (conferido com `docker compose -p <nome> config`). Antes, parar o stack do projeto, por causa das portas; depois, remover só o que o ensaio criou. O limite provável é a falta de faixas de rede livres nesta máquina: se a rede não subir, o ensaio é declarado como não feito e a primeira execução no repositório privado é a prova. Os três testes de integração montam o próprio estado (dados sintéticos e nomes únicos), então não dependem de Redis ou MLflow já carregados; isso foi lido no código, não executado contra serviços vazios. O `uv` do WSL pode diferir do fixado no workflow; registrar as duas versões.
 
 ## Verificação antes do primeiro push
 
@@ -83,12 +83,12 @@ O workflow nunca rodou. No WSL, a partir de um clone limpo da cópia, rodam na o
 | V2 | E-mail antigo em metadados, mensagens e conteúdo de todo o histórico (valor lido do original) | zero ocorrências |
 | V3 | Caminho de perfil (`Users` seguido de `$env:USERNAME`) em todo o histórico | zero ocorrências |
 | V4 | `proxima-conversa/` em qualquer commit | ausente |
-| V5 | Números de arquivos rastreados cruzados com os ids reais de `data/processed` | cada coincidência lida e explicada; nenhuma linha de empréstimo |
-| V6 | Imagens PNG, os dois `.log` e `promotions.jsonl` abertos e lidos | sem dado de linha, caminho local, segredo ou outra aba |
+| V5 | Números de **todos os blobs de todos os commits** cruzados com os ids reais de `data/processed` | cada coincidência lida e explicada; nenhuma linha de empréstimo |
+| V6 | Imagens PNG, os `.log` e `promotions.jsonl` abertos e lidos, em todas as versões que o histórico guarda, inclusive arquivos apagados | sem dado de linha, caminho local, segredo ou outra aba |
 | V7 | `gitleaks` no histórico da cópia | sem achado |
 | V8 | Árvore da cópia comparada com a do original | difere só por `proxima-conversa/`, `.gitignore` e a tabela de hashes |
 | V9 | Contagem e ordem dos commits | iguais; todo hash citado em arquivo está na tabela |
-| V10 | Referências a enviar | `main` e tags |
+| V10 | Referências a enviar | `main` e a tag `v1.2.0`, criada na task 10.8 |
 
 ## Depois de público
 
