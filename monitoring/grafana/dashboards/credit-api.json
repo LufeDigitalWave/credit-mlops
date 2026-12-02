@@ -1,8 +1,8 @@
 {
   "uid": "credit-api",
-  "title": "Credit scoring API",
+  "title": "API de score de crédito",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "5s",
   "time": {
     "from": "now-15m",
@@ -10,12 +10,29 @@
   },
   "panels": [
     {
-      "id": 1,
-      "title": "Model version in service",
-      "type": "stat",
+      "id": 9,
+      "title": "",
+      "type": "text",
+      "transparent": true,
       "gridPos": {
         "x": 0,
         "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "## API de score de crédito\nPilha local, dataset público. Aprova quando a probabilidade de calote fica no máximo no corte da versão em serviço."
+      }
+    },
+    {
+      "id": 1,
+      "title": "Modelo em serviço",
+      "description": "Versão com o alias champion no MLflow.",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 3,
         "w": 6,
         "h": 4
       },
@@ -25,9 +42,34 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "prefix:versão ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
         },
         "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
       },
       "targets": [
         {
@@ -39,11 +81,12 @@
     },
     {
       "id": 2,
-      "title": "Requests per second",
+      "title": "Pedidos por segundo",
+      "description": "Média do último minuto.",
       "type": "stat",
       "gridPos": {
         "x": 6,
-        "y": 0,
+        "y": 3,
         "w": 6,
         "h": 4
       },
@@ -53,9 +96,35 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "reqps"
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 1
         },
         "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
       },
       "targets": [
         {
@@ -67,11 +136,12 @@
     },
     {
       "id": 3,
-      "title": "Server errors (share, 5 min)",
+      "title": "Erros do servidor (5 min)",
+      "description": "Parcela das respostas 5xx.",
       "type": "stat",
       "gridPos": {
         "x": 12,
-        "y": 0,
+        "y": 3,
         "w": 6,
         "h": 4
       },
@@ -81,9 +151,39 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "percentunit"
+          "unit": "percentunit",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "#e34948",
+                "value": 0.01
+              }
+            ]
+          },
+          "decimals": 1
         },
         "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
       },
       "targets": [
         {
@@ -95,11 +195,12 @@
     },
     {
       "id": 4,
-      "title": "Approval share (5 min)",
+      "title": "Aprovação (5 min)",
+      "description": "Parcela dos pedidos aprovados.",
       "type": "stat",
       "gridPos": {
         "x": 18,
-        "y": 0,
+        "y": 3,
         "w": 6,
         "h": 4
       },
@@ -109,9 +210,35 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "percentunit"
+          "unit": "percentunit",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 1
         },
         "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
       },
       "targets": [
         {
@@ -122,14 +249,15 @@
       ]
     },
     {
-      "id": 5,
-      "title": "Requests by status",
+      "id": 6,
+      "title": "Tempo de resposta dentro da API",
+      "description": "Percentis do último minuto.",
       "type": "timeseries",
       "gridPos": {
         "x": 0,
-        "y": 4,
-        "w": 12,
-        "h": 8
+        "y": 7,
+        "w": 16,
+        "h": 9
       },
       "datasource": {
         "type": "prometheus",
@@ -137,37 +265,75 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "reqps"
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2a78d6"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "axisGridShow": true
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p50"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#86b6ef"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#2a78d6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p99"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#104281"
+                }
+              }
+            ]
+          }
+        ]
       },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (status) (rate(credit_requests_total{route=\"/v1/score\"}[1m]))",
-          "legendFormat": "{{status}}"
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
         }
-      ]
-    },
-    {
-      "id": 6,
-      "title": "Latency inside the API",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 12,
-        "y": 4,
-        "w": 12,
-        "h": 8
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
       },
       "targets": [
         {
@@ -188,13 +354,62 @@
       ]
     },
     {
+      "id": 5,
+      "title": "Pedidos por segundo, por código de resposta",
+      "description": "Rota /v1/score.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 16,
+        "y": 7,
+        "w": 8,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2a78d6"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "axisGridShow": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status) (rate(credit_requests_total{route=\"/v1/score\"}[1m]))",
+          "legendFormat": "{{status}}"
+        }
+      ]
+    },
+    {
       "id": 7,
-      "title": "Score distribution (probability of default, last hour)",
+      "title": "Distribuição do score na última hora (limite superior de cada faixa)",
       "type": "bargauge",
       "gridPos": {
         "x": 0,
-        "y": 12,
-        "w": 12,
+        "y": 16,
+        "w": 16,
         "h": 8
       },
       "datasource": {
@@ -204,9 +419,10 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "decimals": 0,
           "color": {
             "mode": "fixed",
-            "fixedColor": "blue"
+            "fixedColor": "#2a78d6"
           }
         },
         "overrides": []
@@ -219,16 +435,31 @@
           "instant": true,
           "format": "heatmap"
         }
-      ]
+      ],
+      "description": "Pedidos por faixa de probabilidade de calote.",
+      "options": {
+        "displayMode": "basic",
+        "orientation": "vertical",
+        "showUnfilled": false,
+        "valueMode": "text",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
     },
     {
       "id": 8,
-      "title": "Mean score",
+      "title": "Score médio (probabilidade de calote)",
+      "description": "Média dos últimos 5 minutos.",
       "type": "timeseries",
       "gridPos": {
-        "x": 12,
-        "y": 12,
-        "w": 12,
+        "x": 16,
+        "y": 16,
+        "w": 8,
         "h": 8
       },
       "datasource": {
@@ -237,15 +468,51 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "percentunit"
+          "unit": "percentunit",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#2a78d6"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "axisGridShow": true
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "média"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#2a78d6"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
       },
       "targets": [
         {
           "refId": "A",
           "expr": "rate(credit_score_probability_sum[5m]) / rate(credit_score_probability_count[5m])",
-          "legendFormat": "mean"
+          "legendFormat": "média"
         }
       ]
     }

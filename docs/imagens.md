@@ -1,6 +1,6 @@
 # Imagens para capturar
 
-Capturadas em 02/12/2026 com um navegador sem interface (`playwright-cli`) contra a pilha local, e salvas em `reports/images/`. As imagens 1, 7 e 10 são cópias dos arquivos gravados; a 6 desenha linhas selecionadas dos `flow.log`; o teste de carga da 9 gravou o relatório em `reports/local/`. A 11 não foi capturada: com os valores escondidos ela mostraria pouco, e o README já traz a resposta do modelo a um caso escrito à mão.
+Capturadas em 02/12/2026 com um navegador sem interface (`playwright-cli`) contra a pilha local, e salvas em `reports/images/`. As imagens 1, 7 e 10 são redesenhadas em português por `uv run python -m scripts.readme_charts`, que para se algum número divergir do relatório gravado; a 6 desenha linhas selecionadas dos `flow.log`; o teste de carga da 9 gravou o relatório em `reports/local/`. A 11 não foi capturada: com os valores escondidos ela mostraria pouco, e o README já traz a resposta do modelo a um caso escrito à mão.
 
 Para refazer: `docker compose up -d --wait`, seguir o README e salvar com o nome sugerido.
 
