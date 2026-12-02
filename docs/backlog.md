@@ -70,7 +70,7 @@ Desenho e aprovações em [publication.md](publication.md). Ordem obrigatória; 
 ## Dívida e pendências
 
 - Sem remoto: o CI nunca rodou e o repositório só existe neste disco.
-- ADRs 0008, 0010, 0011, 0012, 0013, 0014, 0015, 0016 e 0017 aguardam revisão do Luiz.
+- ADRs 0010, 0011, 0012, 0013, 0014, 0015, 0016 e 0017 aguardam revisão do Luiz.
 - `AGENTS.md` ainda não cita o Ollama na linha de stack; mudar o documento depende do ok do Luiz.
 - Modelo de linguagem fora do padrão (02/12): para voltar, precisa vencer o texto fixo numa leitura humana com critério escrito antes (ADR-0016).
 - Sem explicação para a regressão logística (rollback).
