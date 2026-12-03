@@ -13,7 +13,7 @@ Uma sprint por fase, em sequência (ADR-0009). Cada uma termina com evidência e
 | 7 | Operação | Retreino | um promovido e um recusado, com logs; rollback | concluída |
 | 8 | Release 1.0 | Documentação | README, diagrama, post-mortem, lista de imagens | concluída |
 | 9 | Extensão | LLM local | explicação avaliada por golden set; modelo aprovado antes do download | concluída |
-| 10 | Publicação | Repositório público | conferências V1 a V10, CI verde e repositório público | em andamento (10.1 a 10.7 concluídas; imagens aguardam aprovação do Luiz) |
+| 10 | Publicação | Repositório público | conferências V1 a V10, CI verde e repositório público | em andamento (10.1 a 10.8 concluídas; o corte, a partir da 10.9, espera os oks A2 e A3) |
 
 ## Sprint 1
 
@@ -50,7 +50,7 @@ Desenho e aprovações em [publication.md](publication.md). Ordem obrigatória; 
 | 10.3 | Varredura do que será publicado | `scripts/scan_publication.py`, teste | 10.1 | teste pega id e caminho plantados; V5 e V6 no original registradas | falso positivo com contagens | não |
 | 10.4 | Licença MIT e nota sobre a licença do dado | `LICENSE`, `README.md` | 10.2 | arquivo na raiz e seção no README | nome do titular | nome |
 | 10.5 | Post-mortem da recarga do Redis que mantinha valores antigos | `docs/post-mortem.md`, `README.md`, `docs/spec.md` (C9) | nenhuma | cada fato apontando para ADR-0008, `docs/changes/2026-11-30-fase-2.md`, teste ou commit; declarado como achado em desenvolvimento | escrever de memória | leitura |
-| 10.6 | Imagens capturadas pelo Luiz e no README | `reports/images/`, `README.md` | 10.4 | só links para arquivos que existem; regras de `docs/imagens.md` | dado visível na tela | Luiz captura |
+| 10.6 | Imagens no README (capturadas pelo agente a pedido do Luiz, aprovadas por ele) | `reports/images/`, `README.md` | 10.4 | só links para arquivos que existem; regras de `docs/imagens.md` | dado visível na tela | aprovação |
 | 10.7 | Primeira tela do README para leitura de cinco minutos | `README.md` | 10.5, 10.6 | problema, resultado, o que é simulado e como rodar logo no começo; todo número com comando | promessa sem evidência | leitura |
 | 10.8 | Fechar a linhagem original | `CHANGELOG.md` (1.2.0), `docs/changes/` | 10.2 a 10.7 | gate verde, revisão do diff, `/security-review`, merge em `main` e tag `v1.2.0` | gate lento | não |
 | 10.9 | Copiar e reescrever; tabela de hashes | na cópia: `.gitignore`, `docs/history-rewrite.md` | 10.8 | V1 a V4 e V7 a V10 passam; V5 e V6 repetidas na cópia | corte incompleto | A2, A3 |
