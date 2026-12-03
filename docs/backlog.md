@@ -13,7 +13,7 @@ Uma sprint por fase, em sequência (ADR-0009). Cada uma termina com evidência e
 | 7 | Operação | Retreino | um promovido e um recusado, com logs; rollback | concluída |
 | 8 | Release 1.0 | Documentação | README, diagrama, post-mortem, lista de imagens | concluída |
 | 9 | Extensão | LLM local | explicação avaliada por golden set; modelo aprovado antes do download | concluída |
-| 10 | Publicação | Repositório público | conferências V1 a V10, CI verde e repositório público | em andamento (10.1 a 10.8 concluídas; o corte, a partir da 10.9, espera os oks A2 e A3) |
+| 10 | Publicação | Repositório público | conferências V1 a V10, CI verde e repositório público | em andamento (10.1 a 10.10 concluídas na cópia; repositório privado e primeiro push esperam o ok A4) |
 
 ## Sprint 1
 

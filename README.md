@@ -24,7 +24,7 @@ uv sync --frozen
 uv run pytest
 ```
 
-Em 02/12/2026, num clone limpo: 404 passaram, 3 são falhas esperadas (as armadilhas de vazamento) e 4 ficam de fora por precisarem de serviços ou do modelo de linguagem; cerca de 6 minutos nesta máquina.
+Em 03/12/2026, num clone limpo: 422 passaram, 3 são falhas esperadas (as armadilhas de vazamento) e 4 ficam de fora por precisarem de serviços ou do modelo de linguagem; cerca de 4 minutos nesta máquina.
 
 Para reproduzir os resultados, ver [Como rodar](#como-rodar). Para entender as escolhas, as [decisões](docs/adr) e o [post-mortem](docs/post-mortem.md) de uma falha real.
 
