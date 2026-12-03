@@ -32,3 +32,6 @@ mlartifacts/
 # tools
 .remember/
 .claude/settings.local.json
+
+# Local working notes, removed from the published history.
+proxima-conversa/
