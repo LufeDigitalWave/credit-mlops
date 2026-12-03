@@ -104,4 +104,4 @@ Decidido pelo Luiz em 02/12/2026: o aviso de copyright da MIT leva "Lufe Digital
 |---|---|
 | Trailer de coautoria do Claude nos commits | manter, pois descreve como o projeto foi feito |
 | Espelho na VPS | fora desta sprint, registrado como dívida |
-| Nome do autor nos commits | decidido em 02/12/2026: `Lufe Digital Wave`; o primeiro nome segue no texto dos documentos, o que vale confirmar antes de A5 |
+| Nome do autor nos commits | decidido em 02/12/2026: `Lufe Digital Wave`; o primeiro nome segue no texto dos documentos, o que falta confirmar antes do primeiro push (A4) |
