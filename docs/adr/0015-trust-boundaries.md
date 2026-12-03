@@ -1,6 +1,6 @@
 # ADR-0015: o registro de modelos é dado não confiável, e as redes locais são separadas
 
-- **Status:** proposta
+- **Status:** aceita (Luiz, 02/12/2026)
 - **Data:** 2026-12-01
 - **Decisor:** Luiz
 

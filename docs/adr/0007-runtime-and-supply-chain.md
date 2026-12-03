@@ -1,6 +1,6 @@
 # ADR-0007: Python no host, serviços em contêiner, dependências fixadas
 
-- **Status:** proposta
+- **Status:** aceita (Luiz, 02/12/2026)
 - **Data:** 2026-11-30
 - **Decisor:** Luiz
 
@@ -22,6 +22,7 @@ Prova descartável (fora do repositório): `feast apply`, point-in-time join com
 - A imagem da API (Fase 5) precisa instalar `libgomp1`.
 - A prova do Feast foi mínima; a Fase 2 repete a paridade com as features reais e vira teste.
 - `pandas` fica abaixo de 3.
+- (Nota do aceite, 02/12/2026) O prazo de duas semanas é uma data fixa em `exclude-newer`, movida à mão, e não uma janela que anda sozinha. Uma vulnerabilidade nova apontada pelo `pip-audit`, no gate ou no CI, pede avançar a data ou abrir exceção aprovada.
 
 ## Exceção ao prazo (02/12/2026, aprovada pelo Luiz)
 

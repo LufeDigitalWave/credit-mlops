@@ -1,0 +1,63 @@
+# Loan-id matches that were read and are not leaks (docs/publication.md, V5).
+# Add one only after reading the line; `line` is a pattern the line must still match.
+# Paths, e-mails and binaries cannot be listed here.
+
+[[accepted]]
+path = "README.md"
+number = 70600297
+line = 'loan[-_]id"?:? ?70600297'
+reason = "example id in a command; Luiz chose to keep it (2026-12-02)"
+
+[[accepted]]
+path = "explain/README.md"
+number = 70600297
+line = 'loan[-_]id"?:? ?70600297'
+reason = "same example id"
+
+[[accepted]]
+path = "explain/run.py"
+number = 70600297
+line = 'loan[-_]id"?:? ?70600297'
+reason = "same example id"
+
+[[accepted]]
+path = "docs/changes/2026-12-01-fase-9.md"
+number = 70600297
+line = 'loan[-_]id"?:? ?70600297'
+reason = "same example id"
+
+[[accepted]]
+path = "reports/features/join_all.json"
+number = 1607316
+line = '"rows": 1607316'
+reason = "row count that equals an id"
+
+[[accepted]]
+path = "reports/features/leakage_audit.json"
+number = 1607316
+line = '"applications": 1607316'
+reason = "row count that equals an id"
+
+[[accepted]]
+path = "reports/features/parity.json"
+number = 1607316
+line = '"application_features": 1607316'
+reason = "row count that equals an id"
+
+[[accepted]]
+path = "docs/changes/2026-12-02-sprint-10.md"
+number = 1607316
+line = '^\| 1607316 \|'
+reason = "this scan's own record of the row count"
+
+[[accepted]]
+path = "reports/pipelines/t1-2016-01/decision_2016-01.json"
+number = 449939
+line = '"gain_over_approve_all": 449939\.'
+reason = "dollars: 449939.26"
+
+[[accepted]]
+path = "docs/changes/2026-12-02-sprint-10.md"
+number = 449939
+line = '^\| 449939 \|'
+reason = "this scan's own record of that amount"

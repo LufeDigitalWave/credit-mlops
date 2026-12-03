@@ -4,6 +4,30 @@ Um pipeline de MLOps para risco de crédito que roda inteiro em uma máquina: fe
 
 Projeto de portfólio. **Não serve para decidir crédito de ninguém.** As nove fases estão prontas; a última, que explica o score com um modelo de linguagem local, é opcional.
 
+## Em um minuto
+
+| O que se mediu | Resultado | De onde vem |
+|---|---|---|
+| Discriminação do primeiro modelo, a posteriori (510.296 empréstimos) | AUC 0,6333: modesta, sem usar a nota nem os juros da plataforma | `training.backtest`, [modelo](#modelo) |
+| API contra o lote no mês servido (22.675 pedidos) | nenhuma decisão diferente | `reports/serving/parity_v7_2016-01.json` |
+| Vazamento de informação do futuro | nenhuma coluna vazada nas features construídas e as três armadilhas pegas; em 10 das 18 do modelo a data de referência é suposição ([ADR-0003](docs/adr/0003-feature-allowlist.md)) | `features.audit`, [prova](#prova-contra-vazamento) |
+| Retreino com portão, em duas datas simuladas | um candidato recusado e um promovido; o promovido separa melhor e calibra pior depois | `pipelines.retrain` e `pipelines.hindsight`, [drift](#a-história-do-drift) |
+| O que não deu certo: o corte por lucro de 2016-01 | no período seguinte rendeu US$ 4,5 milhões a menos que aprovar todos | `decision.backtest`, [decisão](#decisão-por-lucro) |
+| O que não deu certo: o alerta de drift | toca em 34 dos 36 meses | `monitoring.drift`, [ADR-0013](docs/adr/0013-drift-rule.md) |
+
+**Real:** os empréstimos (dataset público do Lending Club) e a mudança neles ao longo do tempo. **Simulado:** o relógio de produção e o drift injetado no controle. **Não existe:** usuário, nuvem ou produção; tudo roda numa máquina.
+
+**Para olhar o código sem baixar o dado** (testes que não precisam de dataset nem de serviços):
+
+```bash
+uv sync --frozen
+uv run pytest
+```
+
+Em 02/12/2026, num clone limpo: 404 passaram, 3 são falhas esperadas (as armadilhas de vazamento) e 4 ficam de fora por precisarem de serviços ou do modelo de linguagem; cerca de 6 minutos nesta máquina.
+
+Para reproduzir os resultados, ver [Como rodar](#como-rodar). Para entender as escolhas, as [decisões](docs/adr) e o [post-mortem](docs/post-mortem.md) de uma falha real.
+
 ## O problema
 
 Um modelo de crédito pode errar de formas que um AUC bonito não mostra:
@@ -109,7 +133,13 @@ Em janeiro de 2016 entra em serviço uma regressão logística (versão 2). O mo
 | O mesmo controle com drift injetado (simulado) | 1,061 | `dti`, `fico_mean`, `app_purpose` (as três alteradas) | sim |
 | Meses reais de 2016 a 2018 | 0,011 a 0,147 | `pub_rec` em 19 meses, `revol_util` em 15, `loan_amnt` em 13 | 34 de 36 |
 
-![PSI por mês de produção](reports/monitoring/v2/psi_series.png)
+![PSI por mês de produção](reports/images/drift-series.png)
+
+O mesmo monitor no controle, sem drift e com o drift injetado (simulado), no relatório do Evidently:
+
+| Sem drift | Com drift injetado |
+|---|---|
+| ![Relatório do Evidently sem drift](reports/images/evidently-control.png) | ![Relatório do Evidently com drift injetado](reports/images/evidently-injected.png) |
 
 ### Alerta
 
@@ -125,6 +155,14 @@ O alerta dispara o treino de um candidato, que passa por um portão ([ADR-0014](
 | 2017-11 | 2014-03 a 2014-06 (49.471) | 0,6254 | 0,6551 | 0,0297 (0,0260 a 0,0339) | promovido |
 
 Em 2016-01 quase não havia rótulo novo, e as safras do portão eram as mesmas em que o modelo em serviço tinha sido escolhido, o que o favorece. Em 2017-11 um LightGBM (versão 7) venceu e a API passou a servi-lo sem reinício.
+
+As duas decisões, em linhas selecionadas dos `flow.log` gravados, desenhadas como imagem:
+
+![Linhas do flow.log: candidato recusado em 2016-01](reports/images/gate-refused.png)
+
+![Linhas do flow.log: candidato promovido em 2017-11](reports/images/gate-promoted.png)
+
+![Execução do flow de 2017-11 no Prefect](reports/images/prefect-run.png)
 
 ### Depois
 
@@ -142,7 +180,7 @@ A versão 7 separa melhor e calibra pior. O corte dela supera aprovar todos em 0
 
 Nos 13 meses de 2017-12 a 2018-12, o PSI do score da versão 2 ficou acima do limite em todos, e o da versão 7 em nenhum. Mesmo assim o alerta continuou nos 13 meses para as duas. Na versão 7 ele vem só das colunas, porque o retreino com dados de 2014 não muda o que chega em 2018.
 
-`pipelines.rollback` devolveu o serviço à versão 2, a API acompanhou em 26 segundos (`reports/pipelines/t2-2017-11/rollback_drill.json`) e a versão 7 foi restaurada em seguida. Cada movimento está em `reports/pipelines/promotions.jsonl`. O modelo de [post-mortem](docs/post-mortem.md) é para preencher com uma execução sua.
+`pipelines.rollback` devolveu o serviço à versão 2, a API acompanhou em 26 segundos (`reports/pipelines/t2-2017-11/rollback_drill.json`) e a versão 7 foi restaurada em seguida. Cada movimento está em `reports/pipelines/promotions.jsonl`. Uma falha real achada no desenvolvimento está contada no [post-mortem](docs/post-mortem.md).
 
 ## Prova contra vazamento
 
@@ -180,11 +218,17 @@ As regras de escolha foram escritas antes do primeiro treino ([ADR-0010](docs/ad
 
 A diferença na seleção não passava do ruído, então ficou o modelo mais simples. A fatia de seleção também serviu para escolher; o número independente é o do backtest, onde o LightGBM aparece 0,0035 melhor. Geografia ficou de fora. Ver o [model card](docs/model-card.md).
 
+![Os dois candidatos de 2016-01 comparados no MLflow](reports/images/mlflow-compare.png)
+
+![Registro no MLflow: a versão 7 com o alias champion](reports/images/mlflow-registry.png)
+
+![Calibração da regressão logística na fatia de seleção](reports/images/reliability.png)
+
 ## Decisão por lucro
 
 Parâmetros medidos nos resultados conhecidos em 2016-01: US$ 1.568,21 de ganho por bom pagador aprovado e US$ 4.224,66 de custo por mau. Aprova quando a probabilidade de inadimplência é no máximo o corte ([ADR-0011](docs/adr/0011-decision-by-profit.md)).
 
-![Curva de lucro](reports/decision/profit_curve_2016-01_champion.png)
+![Lucro por ponto de corte do modelo de 2016-01, na fatia de seleção](reports/images/profit-curve.png)
 
 | Versão 2, corte 0,257 | Aprova | Lucro no corte | Aprovando todos |
 |---|---|---|---|
@@ -227,6 +271,10 @@ Latência da versão 7 medida por `serving.loadtest` (`reports/serving/latency_v
 
 Com uma requisição por vez a tabela mostra latência; com 8 e 32, fila num processo só. A mesma versão, medida antes da troca do carregador (via pyfunc), deu p50 de 28,7 ms e 32,3 requisições por segundo (`latency_v7_2016-01.json`). É uma execução de cada, e a causa da diferença não foi isolada.
 
+![Painel da API no Grafana durante um teste de carga](reports/images/grafana-api.png)
+
+A imagem é a janela de um teste de carga de 02/12/2026 e mostra aquele instante. As repetições desse dia ficaram abaixo da tabela e variaram entre si: com um cliente, 33,8 requisições por segundo e p50 de 24,2 ms na rodada da imagem (`reports/serving/latency_v7_2016-01_2026-12-02-dashboard.json`), e 24,8 e 37,7 ms numa anterior (`latency_v7_2016-01_2026-12-02.json`). Nenhuma teve erro; a causa da variação não foi isolada.
+
 ## Explicação do score
 
 O texto é escrito para o analista de crédito. O código escreve a decisão, a probabilidade e o corte. Os motivos vêm da contribuição de cada feature no cálculo do LightGBM, e um modelo local (`qwen3.5:4b`, no Ollama) só redige uma frase por motivo. Frase que não passa numa conferência feita por código vira um texto fixo ([ADR-0016](docs/adr/0016-explanation-rule.md)). Comandos em [explain/README.md](explain/README.md).
@@ -264,6 +312,10 @@ A taxa de aprovação mede obediência às regras e não diz se o texto é útil
 - O workflow de CI está escrito e nunca rodou: o repositório não tem remoto.
 - A sequência de comandos acima nunca foi executada inteira, do zero, em outra máquina.
 
+## Licença
+
+Código sob a licença [MIT](LICENSE). O dataset não faz parte do repositório nem dessa licença: é o `wordsforthewise/lending-club` do Kaggle, declarado como CC0 por quem o publicou ([data card](docs/data-card.md)). O id de empréstimo nos exemplos de comando é um identificador desse dataset.
+
 ## Documentos
 
-[Especificação](docs/spec.md) · [Arquitetura](docs/architecture.md) · [Decisões](docs/adr) · [Avaliação e golden dataset](docs/eval-plan.md) · [Model card](docs/model-card.md) · [Riscos](docs/threat-model.md) · [Imagens para capturar](docs/imagens.md) · [Mudanças](CHANGELOG.md)
+[Especificação](docs/spec.md) · [Arquitetura](docs/architecture.md) · [Decisões](docs/adr) · [Avaliação e golden dataset](docs/eval-plan.md) · [Model card](docs/model-card.md) · [Riscos](docs/threat-model.md) · [Post-mortem](docs/post-mortem.md) · [Imagens para capturar](docs/imagens.md) · [Mudanças](CHANGELOG.md)

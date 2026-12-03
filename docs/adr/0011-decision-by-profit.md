@@ -1,6 +1,6 @@
 # ADR-0011: decisão por lucro, regra escrita antes de calcular o corte
 
-- **Status:** proposta (aplicada; ver ADR-0009)
+- **Status:** aceita (Luiz, 02/12/2026; aplicada antes do aceite, ver ADR-0009)
 - **Data:** 2026-12-01
 - **Decisor:** Luiz
 
@@ -24,3 +24,9 @@ Medido antes desta decisão: `total_pymnt` já inclui as recuperações (confere
 
 ## Consequências
 Se a curva sair quase plana, esse é o resultado e é relatado assim, com a sensibilidade do corte à razão entre custo e ganho. Os parâmetros não são ajustados para o gráfico ficar mais marcado.
+
+## Resultado (nota do aceite, 02/12/2026)
+
+- Na fatia de seleção, o corte 0,257 aprova 95,4% e rende US$ 202 mil a mais que aprovar todos (`reports/decision/decision_2016-01.json`).
+- No backtest a posteriori, em 510.296 pedidos, o mesmo corte aprova 93,3% e rende **US$ 4,5 milhões a menos** que aprovar todos, cerca de US$ 8,81 por pedido (`reports/decision/backtest_2016-01.json`, `uv run python -m decision.backtest --as-of 2016-01`).
+- A regra fica como mecanismo. O corte não é evidência de ganho. A causa não foi isolada; os limites acima são candidatos.

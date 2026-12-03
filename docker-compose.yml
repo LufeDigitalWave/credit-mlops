@@ -141,6 +141,9 @@ services:
     environment:
       # Read-only dashboards for whoever is on this machine. No account is created,
       # so there is no default password to leak.
+      # Whoever opens it has no account, so language and theme are the defaults.
+      GF_USERS_DEFAULT_LANGUAGE: pt-BR
+      GF_USERS_DEFAULT_THEME: light
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
       GF_AUTH_DISABLE_LOGIN_FORM: "true"

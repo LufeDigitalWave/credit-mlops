@@ -1,6 +1,6 @@
 # ADR-0012: serving online e em lote
 
-- **Status:** proposta (aplicada; ver ADR-0009)
+- **Status:** aceita (Luiz, 02/12/2026; aplicada antes do aceite, ver ADR-0009)
 - **Data:** 2026-12-01
 - **Decisor:** Luiz
 
@@ -26,3 +26,9 @@ A API recebe um id e precisa do mesmo score que o lote. O dataset não tem clien
 - Um único processo limita a vazão: as requisições esperam umas pelas outras.
 - O Feast liga o modo multiprocesso do Prometheus ao ser importado; a API força o modo em memória.
 - Sem autenticação, não pode ser exposta fora da máquina.
+
+## Medido e alterado depois (nota do aceite, 02/12/2026)
+
+- Paridade na versão 7, mês 2016-01: 22.675 pedidos, maior diferença 5,6e-17 e nenhuma decisão diferente (`reports/serving/parity_v7_2016-01.json`).
+- Latência na versão 7 com o carregador atual, um cliente: p50 de 17,0 ms e 47,9 pedidos por segundo; com 32 clientes, p50 de 526 ms e 58,9 por segundo, no mesmo computador dos contêineres (`reports/serving/latency_v7_2016-01_direct-loader.json`).
+- O [ADR-0015](0015-trust-boundaries.md) acrescentou a recusa de `Host` desconhecido, tirou `/docs` e `/redoc` e trocou o carregador do modelo.

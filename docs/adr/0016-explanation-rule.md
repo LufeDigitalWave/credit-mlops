@@ -1,6 +1,6 @@
 # ADR-0016: o código é dono dos fatos; o modelo de linguagem só redige, sob regra escrita antes
 
-- **Status:** proposta
+- **Status:** aceita (Luiz, 02/12/2026)
 - **Data:** 2026-12-01
 - **Decisor:** Luiz
 

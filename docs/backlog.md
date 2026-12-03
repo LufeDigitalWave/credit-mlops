@@ -13,6 +13,7 @@ Uma sprint por fase, em sequência (ADR-0009). Cada uma termina com evidência e
 | 7 | Operação | Retreino | um promovido e um recusado, com logs; rollback | concluída |
 | 8 | Release 1.0 | Documentação | README, diagrama, post-mortem, lista de imagens | concluída |
 | 9 | Extensão | LLM local | explicação avaliada por golden set; modelo aprovado antes do download | concluída |
+| 10 | Publicação | Repositório público | conferências V1 a V10, CI verde e repositório público | em andamento (10.1 a 10.8 concluídas; o corte, a partir da 10.9, espera os oks A2 e A3) |
 
 ## Sprint 1
 
@@ -38,6 +39,27 @@ Uma sprint por fase, em sequência (ADR-0009). Cada uma termina com evidência e
 | 2.6 | Paridade offline e online | `tests/test_store.py`, `reports/features/parity.json` |
 | 2.7 | Custo do join em volume real | ADR-0008 |
 
+## Sprint 10
+
+Desenho e aprovações em [publication.md](publication.md). Ordem obrigatória; "ok" é o do Luiz.
+
+| Task | Entrega | Arquivos prováveis | Depende de | Pronto quando | Risco | Ok |
+|---|---|---|---|---|---|---|
+| 10.1 | Decidir os ADRs 0003, 0004, 0007, 0008 e 0010 a 0016, um por vez | `docs/adr/`, `STATE.md` | nenhuma | cada um aceito ou recusado; recusa registrada reabre a spec | decisão recusada muda código | decisão |
+| 10.2 | Aceitar o ADR-0017 e ajustar a constituição | `docs/adr/0017-public-repository.md`, `AGENTS.md` | 10.1 | três mudanças do ADR aplicadas | constituição | A1 |
+| 10.3 | Varredura do que será publicado | `scripts/scan_publication.py`, teste | 10.1 | teste pega id e caminho plantados; V5 e V6 no original registradas | falso positivo com contagens | não |
+| 10.4 | Licença MIT e nota sobre a licença do dado | `LICENSE`, `README.md` | 10.2 | arquivo na raiz e seção no README | nome do titular | nome |
+| 10.5 | Post-mortem da recarga do Redis que mantinha valores antigos | `docs/post-mortem.md`, `README.md`, `docs/spec.md` (C9) | nenhuma | cada fato apontando para ADR-0008, `docs/changes/2026-11-30-fase-2.md`, teste ou commit; declarado como achado em desenvolvimento | escrever de memória | leitura |
+| 10.6 | Imagens no README (capturadas pelo agente a pedido do Luiz, aprovadas por ele) | `reports/images/`, `README.md` | 10.4 | só links para arquivos que existem; regras de `docs/imagens.md` | dado visível na tela | aprovação |
+| 10.7 | Primeira tela do README para leitura de cinco minutos | `README.md` | 10.5, 10.6 | problema, resultado, o que é simulado e como rodar logo no começo; todo número com comando | promessa sem evidência | leitura |
+| 10.8 | Fechar a linhagem original | `CHANGELOG.md` (1.2.0), `docs/changes/` | 10.2 a 10.7 | gate verde, revisão do diff, `/security-review`, merge em `main` e tag `v1.2.0` | gate lento | não |
+| 10.9 | Copiar e reescrever; tabela de hashes | na cópia: `.gitignore`, `docs/history-rewrite.md` | 10.8 | V1 a V4 e V7 a V10 passam; V5 e V6 repetidas na cópia | corte incompleto | A2, A3 |
+| 10.10 | Ensaio do CI no WSL e gate na cópia | `docs/changes/` na cópia | 10.9 | passos sem serviço verdes no clone limpo; gate com o stack subido pela cópia; contagem de testes do início do README atualizada | volumes compartilhados | não |
+| 10.11 | Repositório privado, primeiro push e CI | `.github/workflows/ci.yml` | 10.10 | execução verde no commit enviado | primeira execução em Linux pode falhar | A4 |
+| 10.12 | Trocar as frases de "CI nunca rodou" pela evidência | `README.md`, `ci.yml`, `STATE.md`, `docs/backlog.md` | 10.11 | link da execução citado | afirmar antes de rodar | A4 |
+| 10.13 | Tornar público e conferir sem login | nenhum | 10.12 | README, imagens e CI visíveis a anônimo | sem volta na prática | A5 |
+| 10.14 | Encerrar o corte | `STATE.md`, `proxima-conversa/`, memória | 10.13 | trabalho apontado para a cópia; original marcado como arquivo | duas linhagens em uso | não |
+
 ## Entradas já conhecidas para as próximas sprints
 
 - **Extensão possível:** lucro por valor emprestado e juros no lugar de valores fixos por empréstimo; o resultado do corte indica que essa simplificação pesa.
@@ -48,10 +70,8 @@ Uma sprint por fase, em sequência (ADR-0009). Cada uma termina com evidência e
 ## Dívida e pendências
 
 - Sem remoto: o CI nunca rodou e o repositório só existe neste disco.
-- ADRs 0003, 0004, 0007, 0008, 0010, 0011, 0012, 0013, 0014, 0015 e 0016 aguardam revisão do Luiz.
-- `AGENTS.md` ainda não cita o Ollama na linha de stack; mudar o documento depende do ok do Luiz.
 - Modelo de linguagem fora do padrão (02/12): para voltar, precisa vencer o texto fixo numa leitura humana com critério escrito antes (ADR-0016).
 - Sem explicação para a regressão logística (rollback).
 - Remover a exceção `exclude-newer-package` do `semver` quando o `exclude-newer` geral passar de 26/11 (ADR-0007).
-- Antes de um primeiro push: o histórico tem um caminho do perfil local em versões antigas de `proxima-conversa/PROMPT.md` e o e-mail pessoal nos metadados dos commits. Reescrever histórico é decisão do Luiz.
+- Antes de um primeiro push: o histórico tem um caminho do perfil local em versões antigas de um arquivo de repasse e o e-mail pessoal nos metadados dos commits. Tratado na Sprint 10 (ADR-0017).
 - Contêineres alcançam as portas do host por `host.docker.internal`; fechar isso pede autenticação nos serviços.

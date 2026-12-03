@@ -1,6 +1,6 @@
 # ADR-0008: desenho das features, do store e da prova contra vazamento
 
-- **Status:** proposta
+- **Status:** aceita (Luiz, 02/12/2026)
 - **Data:** 2026-11-30
 - **Decisor:** Luiz
 
@@ -35,7 +35,7 @@ Detector por invariância (`features/leakage.py`): o construtor roda de novo num
 
 ## Evidência
 
-As cinco primeiras linhas comparam motores com a primeira versão do serviço (44 features); as duas últimas são do código final (41).
+As cinco primeiras linhas comparam motores com a primeira versão do serviço (44 features); as duas últimas são do código final (41). (Nota do aceite, 02/12/2026) As cinco primeiras são medições exploratórias, sem relatório nem comando gravado, e servem só para explicar a escolha. A carga completa do código final está em `reports/features/join_all.json`.
 
 | Medição | Valor |
 |---|---|
@@ -66,3 +66,8 @@ O Redis do Feast descarta, sem aviso, linha cujo timestamp não é mais novo que
 - No `application_features`, a independência entre pedidos do mesmo mês é provada por teste de unidade, não pelo detector.
 - Materializar os 1,6 milhão de pedidos no Redis levaria cerca de 870 MB (extrapolação de duas cargas), perto do limite de 1 GB: o lote da Fase 5 deve ler do offline.
 - `bad_rate_known` está vazia em 49% a 70% do treino (rótulos só existem a partir de 2010-11) e em menos de 1% da produção. A Fase 3 decide se entra no modelo.
+
+## Resolvido depois (nota do aceite, 02/12/2026)
+
+- A API confere o mês carregado no Redis e recusa o pedido quando as features não são desse mês (`serving/online/app.py`).
+- `bad_rate_known` não entrou no modelo: o ganho na seleção ficou abaixo do mínimo ([ADR-0010](0010-evaluation-protocol.md), `reports/training/train_2016-01.json`).
