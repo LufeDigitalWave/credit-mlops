@@ -77,7 +77,7 @@ O workflow nunca rodou. No WSL, a partir de um clone limpo da cópia, rodam na o
 
 ## Verificação antes do primeiro push
 
-V1 a V5: `uv run python -m scripts.scan_publication` (na cópia, com `--emails-from` apontando para o original). Cada id encontrado é lido; só entra em `scripts/scan_baseline.toml` o que não for vazamento. Na cópia, a varredura precisa sair com código 0.
+V1 a V5: `uv run python -m scripts.scan_publication` (na cópia, com `--emails-from` apontando para o original e `--raw` para o arquivo bruto copiado). Os ids vêm do arquivo bruto inteiro, e qualquer autor, committer ou tagger privado da cópia reprova. Cada id encontrado é lido; só entra em `scripts/scan_baseline.toml`, com o padrão da linha lida, o que não for vazamento. Binário que não seja PNG reprova. Na cópia, a varredura precisa sair com código 0. Fora do Windows, passar `--user`.
 
 | # | Conferência | Passa quando |
 |---|---|---|
@@ -85,7 +85,7 @@ V1 a V5: `uv run python -m scripts.scan_publication` (na cópia, com `--emails-f
 | V2 | E-mail antigo em metadados, mensagens e conteúdo de todo o histórico (valor lido do original) | zero ocorrências |
 | V3 | Caminho de perfil (`Users` seguido de `$env:USERNAME`) em todo o histórico | zero ocorrências |
 | V4 | `proxima-conversa/` em qualquer commit | ausente |
-| V5 | Números de **todos os blobs de todos os commits** cruzados com os ids reais de `data/processed` | cada coincidência lida e explicada; nenhuma linha de empréstimo |
+| V5 | Números de **todos os blobs de todos os commits** cruzados com os ids do arquivo bruto em `data/raw` | cada coincidência lida e explicada; nenhuma linha de empréstimo |
 | V6 | Imagens PNG, os `.log` e `promotions.jsonl` abertos e lidos, em todas as versões que o histórico guarda, inclusive arquivos apagados | sem dado de linha, caminho local, segredo ou outra aba |
 | V7 | `gitleaks` no histórico da cópia | sem achado |
 | V8 | Árvore da cópia comparada com a do original | difere só por `proxima-conversa/`, `.gitignore` e a tabela de hashes |
@@ -104,3 +104,4 @@ Decidido pelo Luiz em 02/12/2026: o aviso de copyright da MIT leva "Lufe Digital
 |---|---|
 | Trailer de coautoria do Claude nos commits | manter, pois descreve como o projeto foi feito |
 | Espelho na VPS | fora desta sprint, registrado como dívida |
+| Nome do autor nos commits: a reescrita troca só o e-mail | decidir antes da 10.9, porque o mailmap define os dois |

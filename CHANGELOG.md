@@ -7,7 +7,7 @@ Preparo da publicação. O repositório continua só local.
 ### Adicionado
 - Licença MIT para o código, com a nota de que o dado tem termos próprios e não é redistribuído.
 - Post-mortem de uma falha achada em desenvolvimento: a recarga do Redis mantinha valores antigos em silêncio.
-- `scripts/scan_publication.py`: varre todos os blobs, commits e tags atrás de caminho de perfil, e-mail privado e id de empréstimo; só passa com coincidências lidas e registradas em `scripts/scan_baseline.toml`.
+- `scripts/scan_publication.py`: varre todos os blobs, commits e tags atrás de caminho de perfil, e-mail privado, identidade privada, binário que não é imagem e qualquer id do arquivo bruto; só passa com coincidências lidas e registradas, linha a linha, em `scripts/scan_baseline.toml`.
 - Imagens da pilha local no README, com os gráficos de drift, lucro e calibração redesenhados em português (`scripts/readme_charts.py`, que para se um número divergir do relatório).
 - Spec, backlog e desenho do corte para publicar (Sprint 10, ADR-0017).
 
