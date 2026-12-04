@@ -26,6 +26,8 @@ uv run pytest
 
 Em 03/12/2026, num clone limpo: 422 passaram, 3 são falhas esperadas (as armadilhas de vazamento) e 4 ficam de fora por precisarem de serviços ou do modelo de linguagem; cerca de 4 minutos nesta máquina.
 
+No GitHub Actions, em 04/12/2026, o workflow passou em todos os passos num runner Linux sem o dataset: os mesmos 422 testes e 3 falhas esperadas, mais os 3 de integração contra Redis e MLflow recém-criados, `pip-audit` e `gitleaks` sem achado ([execução](https://github.com/LufeDigitalWave/credit-mlops/actions/runs/47433011281), commit `21ada3e`).
+
 Para reproduzir os resultados, ver [Como rodar](#como-rodar). Para entender as escolhas, as [decisões](docs/adr) e o [post-mortem](docs/post-mortem.md) de uma falha real.
 
 ## O problema
@@ -309,7 +311,6 @@ A taxa de aprovação mede obediência às regras e não diz se o texto é útil
 - O prazo de validade das features vale no join offline; a leitura online devolve o que foi carregado.
 - Serviços sem autenticação, publicados só em `127.0.0.1`. Outros contêineres da mesma máquina também alcançam essas portas, e quem escreve no MLflow escolhe o modelo servido. Não exponha este Compose ([riscos](docs/threat-model.md)).
 - A explicação só existe para o LightGBM: depois de um rollback para a versão 2, o comando recusa. Os motivos são relativos à média do modelo e não são causas.
-- O workflow de CI está escrito e nunca rodou: o repositório não tem remoto.
 - A sequência de comandos acima nunca foi executada inteira, do zero, em outra máquina.
 
 ## Licença
@@ -318,4 +319,4 @@ Código sob a licença [MIT](LICENSE). O dataset não faz parte do repositório 
 
 ## Documentos
 
-[Especificação](docs/spec.md) · [Arquitetura](docs/architecture.md) · [Decisões](docs/adr) · [Avaliação e golden dataset](docs/eval-plan.md) · [Model card](docs/model-card.md) · [Riscos](docs/threat-model.md) · [Post-mortem](docs/post-mortem.md) · [Imagens para capturar](docs/imagens.md) · [Mudanças](CHANGELOG.md)
+[Especificação](docs/spec.md) · [Arquitetura](docs/architecture.md) · [Decisões](docs/adr) · [Avaliação e golden dataset](docs/eval-plan.md) · [Model card](docs/model-card.md) · [Riscos](docs/threat-model.md) · [Post-mortem](docs/post-mortem.md) · [Imagens para capturar](docs/imagens.md) · [Mudanças](CHANGELOG.md) · [Hashes antes da reescrita](docs/history-rewrite.md)

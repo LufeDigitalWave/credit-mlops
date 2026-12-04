@@ -13,7 +13,7 @@ Uma sprint por fase, em sequência (ADR-0009). Cada uma termina com evidência e
 | 7 | Operação | Retreino | um promovido e um recusado, com logs; rollback | concluída |
 | 8 | Release 1.0 | Documentação | README, diagrama, post-mortem, lista de imagens | concluída |
 | 9 | Extensão | LLM local | explicação avaliada por golden set; modelo aprovado antes do download | concluída |
-| 10 | Publicação | Repositório público | conferências V1 a V10, CI verde e repositório público | em andamento (10.1 a 10.10 concluídas na cópia; repositório privado e primeiro push esperam o ok A4) |
+| 10 | Publicação | Repositório público | conferências V1 a V10, CI verde e repositório público | em andamento (10.1 a 10.12 concluídas; repositório privado com CI verde; tornar público espera o ok A5) |
 
 ## Sprint 1
 
@@ -69,7 +69,7 @@ Desenho e aprovações em [publication.md](publication.md). Ordem obrigatória; 
 
 ## Dívida e pendências
 
-- Sem remoto: o CI nunca rodou e o repositório só existe neste disco.
+- Espelho do repositório na VPS: lacuna conhecida do mínimo N1.
 - Modelo de linguagem fora do padrão (02/12): para voltar, precisa vencer o texto fixo numa leitura humana com critério escrito antes (ADR-0016).
 - Sem explicação para a regressão logística (rollback).
 - Remover a exceção `exclude-newer-package` do `semver` quando o `exclude-newer` geral passar de 26/11 (ADR-0007).

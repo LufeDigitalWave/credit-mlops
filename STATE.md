@@ -2,7 +2,7 @@
 
 Atualizado em 02/12/2026.
 
-- **Fase:** 9 concluída; versão 1.2.0 em `main`. Sprint 10: tasks 10.1 a 10.10 concluídas. Este repositório é a cópia reescrita (pasta `credit-mlops-public`, ao lado do original) e passa a ser a linha de trabalho; o original não recebe mais commits. Próxima: 10.11, repositório privado, primeiro push e CI, que espera o ok A4 (o ponto sem volta). Sem remoto, nada publicado. Evidência em `docs/changes/2026-12-02-sprint-10.md`; hashes antigos em `docs/history-rewrite.md`.
+- **Fase:** 9 concluída; versão 1.2.0 em `main`. Sprint 10: tasks 10.1 a 10.12 concluídas. Este repositório é a cópia reescrita (pasta `credit-mlops-public`, ao lado do original) e é a linha de trabalho; o original não recebe mais commits. No GitHub: `LufeDigitalWave/credit-mlops`, privado, com o primeiro CI verde (https://github.com/LufeDigitalWave/credit-mlops/actions/runs/47433011281). Próxima: 10.13, tornar público e conferir sem login, que espera o ok A5. Cada push pede ok. Evidência em `docs/changes/2026-12-02-sprint-10.md`; hashes antigos em `docs/history-rewrite.md`.
 - **Split:** aceito em 30/11/2026 (D0 em 2016-01).
 - **Modelo de crédito:** `credit-risk` no MLflow; `champion` = versão 7 (LightGBM, promovida em T2); versão 2 é a campeã anterior.
 - **Modelo de linguagem:** `qwen3.5:4b` no Ollama 0.40.16, opcional (perfil `llm`), digest em `explain/model.lock.json`; fora do padrão de `explain.run` por decisão de 02/12 (ADR-0016); usar com `--model`.

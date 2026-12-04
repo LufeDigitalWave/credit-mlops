@@ -1,4 +1,4 @@
-# Not executed yet: this repository has no remote (see AGENTS.md). Local equivalent:
+# Local equivalent, with the Compose services up:
 # uv run python -m scripts.verify
 name: ci
 
