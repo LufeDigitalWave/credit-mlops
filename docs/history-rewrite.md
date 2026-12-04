@@ -2,8 +2,9 @@
 
 Este repositório é uma cópia do original, com o histórico reescrito antes de publicar
 ([ADR-0017](adr/0017-public-repository.md), [publication.md](publication.md)). Os hashes citados em
-documentos e relatórios são os do original; a tabela abaixo leva de um ao outro (basta procurar o
-prefixo). Hashes citados em mensagens de commit a ferramenta já atualiza sozinha.
+documentos e relatórios escritos antes do corte (até a Sprint 10, task 10.8) são os do original; a
+tabela abaixo leva de um ao outro (basta procurar o prefixo). Os registros posteriores ao corte citam
+os hashes deste repositório. Hashes citados em mensagens de commit a ferramenta já atualiza sozinha.
 
 ## O que mudou
 
@@ -12,7 +13,7 @@ prefixo). Hashes citados em mensagens de commit a ferramenta já atualiza sozinh
 - A pasta `proxima-conversa/`, com anotações de trabalho que traziam um caminho local, saiu de todos os
   commits.
 - Nada mais: nenhum commit foi removido ou reordenado, e o conteúdo dos outros arquivos é o mesmo.
-- Depois da reescrita, um commit acrescentou este arquivo e uma linha no `.gitignore`.
+- O primeiro commit depois da reescrita acrescentou este arquivo e uma linha no `.gitignore`.
 
 Ferramenta: `git-filter-repo` 2.47.0, uma execução, com `--mailmap`, `--invert-paths`,
 `--prune-empty never`, `--prune-degenerate never` e `--replace-refs delete-no-add`.
