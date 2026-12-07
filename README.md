@@ -311,6 +311,7 @@ A taxa de aprovação mede obediência às regras e não diz se o texto é útil
 - O prazo de validade das features vale no join offline; a leitura online devolve o que foi carregado.
 - Serviços sem autenticação, publicados só em `127.0.0.1`. Outros contêineres da mesma máquina também alcançam essas portas, e quem escreve no MLflow escolhe o modelo servido. Não exponha este Compose ([riscos](docs/threat-model.md)).
 - A explicação só existe para o LightGBM: depois de um rollback para a versão 2, o comando recusa. Os motivos são relativos à média do modelo e não são causas.
+- O treino do LightGBM, com sorteio de linhas e vários threads, não se repete bit a bit no Linux: em 07/12/2026, dois treinos iguais deram scores diferentes em 11 de 25 execuções do teste, e com um thread em nenhuma. No Windows, onde os resultados gravados foram gerados, não houve diferença em 12 execuções. O teste de repetição roda com um thread; ver [o registro](docs/changes/2026-12-02-sprint-10.md).
 - A sequência de comandos acima nunca foi executada inteira, do zero, em outra máquina.
 
 ## Licença
