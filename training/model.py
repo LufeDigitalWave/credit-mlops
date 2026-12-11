@@ -32,7 +32,8 @@ LIGHTGBM_PARAMS: dict[str, Any] = {
     "random_state": SEED,
     "deterministic": True,
     "force_row_wise": True,
-    "n_jobs": 4,
+    # One thread: with bagging, several threads are not bit-for-bit repeatable on Linux.
+    "n_jobs": 1,
     "verbosity": -1,
 }
 EARLY_STOPPING_ROUNDS = 100

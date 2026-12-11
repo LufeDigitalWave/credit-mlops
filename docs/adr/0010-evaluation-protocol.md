@@ -56,4 +56,4 @@ AUC conjunto muito acima de 0,75 na seleção ou no backtest é tratado como vaz
 ## Alcance do "LightGBM determinístico" (11/12/2026)
 
 - Vale para a configuração (`deterministic`, seed fixa), não para o resultado bit a bit. No Linux, com sorteio de linhas e 4 threads, 2 de 12 pares de treinos repetidos deram scores diferentes; com 1 thread, nenhum dos 12 ([registro](../changes/2026-12-02-sprint-10.md)).
-- O teste de repetição roda com 1 thread. Os parâmetros de treino não mudaram.
+- Mais tarde, no mesmo dia, o treino passou a usar 1 thread (`n_jobs`), depois de medir no dado real que os scores não mudam ([registro](../changes/2026-12-02-sprint-10.md)). Com isso a configuração volta a se repetir bit a bit nas medições feitas.
