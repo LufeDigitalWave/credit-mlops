@@ -38,7 +38,7 @@ Recusas: `t05` omitiu um valor; `t23` trocou "contas de crédito abertas" por "t
 
 Pelo item 6, `use_model = true`. A leitura das respostas mostra que o modelo segue o sentido recebido mesmo quando ele contraria a intuição, e que escreve quase o texto fixo, com um erro de concordância aceito (`t04`). O benefício sobre o texto fixo é pequeno para o custo.
 
-## Decisão posterior: o texto fixo é o padrão (02/12/2026, aceita pelo Luiz)
+## Decisão posterior: o texto fixo é o padrão (02/12/2026, aceita pelo responsável)
 
 O modelo passou no item 6, e o limiar e o resultado acima continuam valendo. Mesmo assim `use_model` volta a `false`, e o modelo fica como opção (`--model`).
 

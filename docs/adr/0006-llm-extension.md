@@ -5,7 +5,7 @@
 - **Decisor:** Luiz
 
 ## Contexto
-O Luiz quer LLMOps no projeto; a especificação do pipeline não precisa de LLM.
+O responsável quer LLMOps no projeto; a especificação do pipeline não precisa de LLM.
 
 ## Decisão
 Fase 9, depois da 8: um modelo local escreve a explicação da decisão a partir dos motivos do score. Ele não decide, não altera score nem vê dado além dos motivos. Prompt versionado e golden set próprio.

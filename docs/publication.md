@@ -17,23 +17,23 @@ Capacidade técnica nova, nuvem ou serviço pago, deploy, README completo em ing
 4. Todo conteúdo muda na linhagem original; depois vem a reescrita; depois só a tabela de hashes e as correções vindas do CI.
 5. Nenhum documento novo escreve o e-mail antigo ou caminho de perfil. Os comandos os leem do ambiente.
 
-### O que pede ok do Luiz, a cada vez
+### O que pede ok do responsável, a cada vez
 
 | Ok | Ação | Risco | Como desfazer |
 |---|---|---|---|
 | A1 | Aceitar o ADR-0017 e mudar o `AGENTS.md` | muda a constituição | reverter o commit |
 | A2 | Baixar `git-filter-repo` (versão fixada, via `uvx`) | ferramenta de terceiros | apagar o cache do `uv` |
-| A3 | Criar a cópia fora da pasta do projeto e reescrever o histórico dela | nenhum sobre o original | apagar a cópia (o Luiz apaga) |
-| A4 | Criar o repositório privado e dar o primeiro push; cada push seguinte | o histórico enviado não se reescreve | o Luiz apaga o repositório |
+| A3 | Criar a cópia fora da pasta do projeto e reescrever o histórico dela | nenhum sobre o original | apagar a cópia (o responsável apaga) |
+| A4 | Criar o repositório privado e dar o primeiro push; cada push seguinte | o histórico enviado não se reescreve | o responsável apaga o repositório |
 | A5 | Tornar público | cópia e indexação por terceiros | fechar não recolhe cópias |
 
-Se o guard hook bloquear algum comando, o agente para e entrega o comando ao Luiz. Não contorna.
+Se o guard hook bloquear algum comando, o agente para e entrega o comando ao responsável. Não contorna.
 
 ### Pronto
 Repositório público, CI verde no commit publicado, verificação abaixo registrada em `docs/changes/` com a lista do validado e a do não validado.
 
 ### Como mudar este documento
-Mudança de escopo ou de aprovação passa por ADR e ok do Luiz. Mudança de comportamento muda primeiro a spec.
+Mudança de escopo ou de aprovação passa por ADR e ok do responsável. Mudança de comportamento muda primeiro a spec.
 
 ## Desenho do corte
 
@@ -98,7 +98,7 @@ Abrir o repositório sem login, conferir README, imagens e execução do CI, e c
 
 ## Decisões ainda abertas (não travam o início)
 
-Decidido pelo Luiz em 02/12/2026: o aviso de copyright da MIT leva "Lufe Digital Wave", e o id real de empréstimo usado nos exemplos de comando fica (é só o identificador, sem valor do pedido ao lado).
+Decidido pelo responsável em 02/12/2026: o aviso de copyright da MIT leva "Lufe Digital Wave", e o id real de empréstimo usado nos exemplos de comando fica (é só o identificador, sem valor do pedido ao lado).
 
 | Decisão | Recomendação |
 |---|---|

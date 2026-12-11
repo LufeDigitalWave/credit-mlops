@@ -24,6 +24,6 @@ Prova descartável (fora do repositório): `feast apply`, point-in-time join com
 - `pandas` fica abaixo de 3.
 - (Nota do aceite, 02/12/2026) O prazo de duas semanas é uma data fixa em `exclude-newer`, movida à mão, e não uma janela que anda sozinha. Uma vulnerabilidade nova apontada pelo `pip-audit`, no gate ou no CI, pede avançar a data ou abrir exceção aprovada.
 
-## Exceção ao prazo (02/12/2026, aprovada pelo Luiz)
+## Exceção ao prazo (02/12/2026, aprovada pelo responsável)
 
 `semver` 3.1.3, de 26/11, entra antes das duas semanas para corrigir a CVE-2026-140095. `exclude-newer-package` limita a exceção a esse pacote, com corte que deixa de fora a 3.2.0, do mesmo dia. Remover quando o `exclude-newer` geral passar de 26/11.

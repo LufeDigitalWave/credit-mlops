@@ -35,7 +35,7 @@ Contagem sobre os parquets da Fase 1, com a mesma regra de maturidade. "Conhecid
 - 2017-01 tem 2,5 vezes mais dados de treino, com um ano a menos de produção.
 
 ## Alternativas consideradas
-- Alvo em 12 meses e ignorar o atraso: descartados pelo Luiz na Fase 0.
+- Alvo em 12 meses e ignorar o atraso: descartados pelo responsável na Fase 0.
 - Maturidade por empréstimo (usando a data do último pagamento para escolher quem entra): selecionaria pela própria informação futura.
 
 ## Consequências

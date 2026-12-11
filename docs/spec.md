@@ -88,7 +88,7 @@ README como estudo de caso, post-mortem e lista de imagens. Cada número com o c
 - O modelo local só redige e vê apenas fator, valor e sentido. Não decide nem altera score, e fica fora da API.
 - Frase que não passa na conferência vira texto fixo; sem servidor, texto fixo; pesos diferentes do registrado, erro.
 - Avaliação com golden set próprio: 8 casos para o prompt, 30 reservados, limiar no ADR-0016.
-- Baixar pesos depende de ok do Luiz (dado em 01/12/2026 para `qwen3.5:4b`).
+- Baixar pesos depende de ok do responsável (dado em 01/12/2026 para `qwen3.5:4b`).
 - **Testes:** `tests/test_explain_*.py`; os que usam o modelo real têm o marcador `llm`.
 
 ## C11. Publicação (Sprint 10)
@@ -98,7 +98,7 @@ README como estudo de caso, post-mortem e lista de imagens. Cada número com o c
 - **Identidade:** nenhum commit, arquivo ou mensagem publicada leva o e-mail pessoal ou o caminho do perfil local. Hashes citados têm conversão para os novos.
 - **Dado:** nenhuma linha de empréstimo é publicada; o dataset continua fora do repositório.
 - **Exceção:** conferência que falha impede o push; CI vermelho impede tornar público; ADR recusado volta o assunto para decisão antes de publicar.
-- **Permissão:** cada push e a mudança de visibilidade pedem ok do Luiz.
+- **Permissão:** cada push e a mudança de visibilidade pedem ok do responsável.
 - **Como testar:** conferências V1 a V10 de [publication.md](publication.md) e a execução do CI.
 
 ## Fora de escopo

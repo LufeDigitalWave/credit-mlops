@@ -2,4 +2,4 @@
 
 # Complemento Claude
 
-Leia `STATE.md` antes de começar uma fase. Advisor no modelo configurado pelo Luiz; execução em Sonnet.
+Leia `STATE.md` antes de começar uma fase. Advisor no modelo configurado pelo responsável; execução em Sonnet.

@@ -52,3 +52,8 @@ AUC conjunto muito acima de 0,75 na seleção ou no backtest é tratado como vaz
 - A frase do alarme, "nenhuma coluna sozinha passa de 0,60", é arredondada: `fico_range_low` e `fico_range_high` medem 0,6013 (`reports/features/leakage_audit.json`). O alarme de 0,75 não muda.
 - Este ADR entrou em `b70f732`, antes do commit em que o treino de D0 rodou (`4d9ea22`) e do relatório gravado. `training/protocol.py` e as regras de `training/split.py` e `training/model.py` não mudaram depois dos resultados; a função `gate_window`, acrescentada depois, serve ao ADR-0014.
 - O relatório `reports/training/train_2016-01.json` registra a árvore como suja (`dirty`). O que havia de não commitado naquela execução não foi guardado, então o commit sozinho não prova o código exato daquele treino.
+
+## Alcance do "LightGBM determinístico" (11/12/2026)
+
+- Vale para a configuração (`deterministic`, seed fixa), não para o resultado bit a bit. No Linux, com sorteio de linhas e 4 threads, 2 de 12 pares de treinos repetidos deram scores diferentes; com 1 thread, nenhum dos 12 ([registro](../changes/2026-12-02-sprint-10.md)).
+- O teste de repetição roda com 1 thread. Os parâmetros de treino não mudaram.

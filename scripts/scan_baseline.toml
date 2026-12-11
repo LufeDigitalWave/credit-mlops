@@ -6,7 +6,7 @@
 path = "README.md"
 number = 70600297
 line = 'loan[-_]id"?:? ?70600297'
-reason = "example id in a command; Luiz chose to keep it (2026-12-02)"
+reason = "example id in a command; the owner chose to keep it (2026-12-02)"
 
 [[accepted]]
 path = "explain/README.md"
