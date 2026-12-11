@@ -33,7 +33,8 @@ jobs:
       # Integration tests talk to the real Redis and MLflow of the Compose stack.
       - run: docker compose up -d --build --wait redis mlflow
       - run: uv run pytest -q -m integration
-      - run: uv run pip-audit
+      # orjson 3.13.0, no fixed release (ADR-0007). Drop all four once one exists.
+      - run: uv run pip-audit --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
       - run: uv run pip-audit --disable-pip -r docker/mlflow/requirements.txt
       - run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git --redact --no-banner /repo
       - run: docker compose config --quiet

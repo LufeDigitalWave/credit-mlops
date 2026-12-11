@@ -28,7 +28,12 @@ STEPS: list[tuple[str, list[str]]] = [
     ),
     # Needs `docker compose up -d --wait`; an unreachable Redis fails the gate on purpose.
     ("integration", ["uv", "run", "pytest", "-q", "-m", "integration"]),
-    ("audit-app", ["uv", "run", "pip-audit"]),
+    # orjson 3.13.0, no fixed release (ADR-0007). Drop all four once one exists.
+    (
+        "audit-app",
+        ["uv", "run", "pip-audit"]
+        + [a for n in (4403, 4404, 4405, 4406) for a in ("--ignore-vuln", f"PYSEC-2026-{n}")],
+    ),
     (
         "audit-mlflow-image",
         ["uv", "run", "pip-audit", "--disable-pip", "-r", "docker/mlflow/requirements.txt"],

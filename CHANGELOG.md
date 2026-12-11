@@ -2,7 +2,7 @@
 
 ## 1.2.0 (2026-12-02)
 
-Preparo da publicação. O repositório continua só local.
+Preparo da publicação. Na data desta versão o repositório era só local.
 
 ### Adicionado
 - Licença MIT para o código, com a nota de que o dado tem termos próprios e não é redistribuído.

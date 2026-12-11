@@ -27,3 +27,8 @@ Prova descartável (fora do repositório): `feast apply`, point-in-time join com
 ## Exceção ao prazo (02/12/2026, aprovada pelo responsável)
 
 `semver` 3.1.3, de 26/11, entra antes das duas semanas para corrigir a CVE-2026-140095. `exclude-newer-package` limita a exceção a esse pacote, com corte que deixa de fora a 3.2.0, do mesmo dia. Remover quando o `exclude-newer` geral passar de 26/11.
+
+## Exceções de 09/12 e 11/12/2026 (aprovadas pelo responsável)
+
+- `filelock` 4.3.0, de 22/11, entra antes do corte para corrigir 30 avisos. Remover a exceção quando o `exclude-newer` geral passar de 23/11.
+- `orjson` 3.13.0 (dependência do `prefect`) tem quatro avisos sem versão corrigida: PYSEC-2026-4403, 4404, 4405 e 4406. O `pip-audit` do ambiente ignora só esses quatro, no CI e em `scripts/verify.py`; qualquer outro continua falhando. Remover quando sair uma versão corrigida. O uso do `orjson` dentro do `prefect` não foi rastreado.
